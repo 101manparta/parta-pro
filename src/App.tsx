@@ -1,0 +1,712 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Maximize2, Minimize2 } from 'lucide-react';
+import { BinaryPortraitCanvas } from './components/BinaryPortraitCanvas';
+import { CrtPdfViewer } from './components/CrtPdfViewer';
+import {
+  ConfigView,
+  ContactOverlay,
+  ExperienceView,
+  GalleryNewsView,
+  PhotoLightboxOverlay,
+  ProjectsView,
+  ShortcutsOverlay,
+  SkillsView,
+} from './components/CrtScreenViews';
+import { DEFAULT_GALLERY, DEFAULT_PROFILE, PROJECTS } from './data/portfolioData';
+import {
+  CrtTheme,
+  GalleryItem,
+  Language,
+  PortfolioSection,
+  PortraitMode,
+  ProfileData,
+  ProjectItem,
+} from './types/portfolio';
+
+const NAV_ITEMS: {
+  id: PortfolioSection;
+  num: string;
+  labelEn: string;
+  labelId: string;
+}[] = [
+  { id: 'portrait', num: '1', labelEn: 'BINARY PORTRAIT', labelId: 'POTRET BINER' },
+  { id: 'projects', num: '2', labelEn: 'RESEARCH & WORKS', labelId: 'RISET & KARYA' },
+  { id: 'gallery', num: '3', labelEn: 'GALLERY & PRESS', labelId: 'GALERI & BERITA' },
+  { id: 'skills', num: '4', labelEn: 'TECH STACK', labelId: 'KEAHLIAN TEKNIS' },
+  { id: 'experience', num: '5', labelEn: 'AWARDS & CV', labelId: 'PRESTASI & CV' },
+  { id: 'config', num: '6', labelEn: 'DISPLAY CONFIG.', labelId: 'KONFIGURASI CRT' },
+];
+
+const THEME_ORDER: CrtTheme[] = ['amber', 'green', 'cyan', 'mono'];
+const PORTRAIT_MODE_ORDER: PortraitMode[] = ['binary', 'ascii', 'hybrid', 'split'];
+
+/* 8x8 Pixel Monogram Emblem echoing the reference CRT corner mark */
+const PixelEmblem: React.FC = () => {
+  const blocks = [
+    [0, 0, 1, 1, 0, 1, 1, 0],
+    [0, 0, 1, 1, 0, 1, 1, 0],
+    [1, 1, 0, 1, 1, 0, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1],
+    [0, 0, 1, 1, 1, 1, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 0, 1, 1, 0, 1, 1],
+    [0, 0, 1, 1, 0, 1, 1, 0],
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 80 80"
+      aria-hidden="true"
+      className="w-12 h-12 sm:w-14 sm:h-14 shrink-0"
+      style={{ filter: 'drop-shadow(0 0 8px var(--crt-glow))' }}
+    >
+      {blocks.map((row, y) =>
+        row.map((cell, x) =>
+          cell ? (
+            <rect
+              key={`${x}-${y}`}
+              x={x * 10}
+              y={y * 10}
+              width="9.5"
+              height="9.5"
+              fill="var(--crt-primary)"
+            />
+          ) : null
+        )
+      )}
+    </svg>
+  );
+};
+
+export default function App() {
+  const [section, setSection] = useState<PortfolioSection>('portrait');
+  const [projectIndex, setProjectIndex] = useState(0);
+  const [theme, setTheme] = useState<CrtTheme>('amber');
+  const [portraitMode, setPortraitMode] = useState<PortraitMode>('binary');
+  const [density, setDensity] = useState<'compact' | 'standard' | 'high'>('standard');
+  const [scanlines, setScanlines] = useState(true);
+  const [shimmer, setShimmer] = useState(true);
+  const [contrast, setContrast] = useState(1.25);
+  const [lang, setLang] = useState<Language>('id');
+  const [profile, setProfile] = useState<ProfileData>(DEFAULT_PROFILE);
+
+  const [fullscreen, setFullscreen] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
+  const [showContact, setShowContact] = useState(false);
+  const [activePdfProject, setActivePdfProject] = useState<ProjectItem | null>(null);
+  const [galleryTab, setGalleryTab] = useState<'gallery' | 'news'>('gallery');
+  const [activeGalleryItem, setActiveGalleryItem] = useState<GalleryItem | null>(null);
+
+  const [cliInput, setCliInput] = useState('');
+  const [cliFeedback, setCliFeedback] = useState<string>(
+    'COBA PERINTAH: "yic", "nasfia", "opsi", "galeri", "berita", "binary", "help".'
+  );
+  const [cliHistory, setCliHistory] = useState<string[]>([]);
+  const [historyCursor, setHistoryCursor] = useState<number>(-1);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const cycleTheme = useCallback(() => {
+    setTheme((prev) => THEME_ORDER[(THEME_ORDER.indexOf(prev) + 1) % THEME_ORDER.length]);
+  }, []);
+
+  const cyclePortraitMode = useCallback(() => {
+    setPortraitMode(
+      (prev) => PORTRAIT_MODE_ORDER[(PORTRAIT_MODE_ORDER.indexOf(prev) + 1) % PORTRAIT_MODE_ORDER.length]
+    );
+  }, []);
+
+  const executeCommand = useCallback(
+    (raw: string) => {
+      const cmd = raw.trim().toLowerCase();
+      if (!cmd) return;
+
+      setCliHistory((prev) => [raw.trim(), ...prev.slice(0, 19)]);
+      setHistoryCursor(-1);
+      setCliInput('');
+
+      const parts = cmd.split(/\s+/);
+      const head = parts[0];
+      const arg = parts[1];
+
+      if (head === 'help' || head === '?') {
+        setShowShortcuts(true);
+        setCliFeedback('OPENED KEYBOARD & COMMAND REFERENCE.');
+        return;
+      }
+      if (head === 'whoami' || head === 'about' || head === 'portrait' || head === '1') {
+        setSection('portrait');
+        setCliFeedback(`MODULE 01: ${profile.name} — ${portraitMode.toUpperCase()} MATRIX READY.`);
+        return;
+      }
+      if (head === 'binary' || head === '01') {
+        setSection('portrait');
+        setPortraitMode('binary');
+        setCliFeedback('PORTRAIT RENDERER SET TO BINARY [0/1].');
+        return;
+      }
+      if (head === 'ascii') {
+        setSection('portrait');
+        setPortraitMode('ascii');
+        setCliFeedback('PORTRAIT RENDERER SET TO ASCII [@#%+=:.].');
+        return;
+      }
+      if (head === 'hybrid' || head === 'matrix') {
+        setSection('portrait');
+        setPortraitMode('hybrid');
+        setCliFeedback('PORTRAIT RENDERER SET TO HYBRID CODE MATRIX.');
+        return;
+      }
+      if (head === 'split' || head === 'photo') {
+        setSection('portrait');
+        setPortraitMode('split');
+        setCliFeedback('PORTRAIT SPLIT COMPARE ENABLED (MOVE POINTER OVER CANVAS).');
+        return;
+      }
+      if (head === 'projects' || head === 'works' || head === 'riset' || head === '2') {
+        setSection('projects');
+        setCliFeedback(`LOADED ${PROJECTS.length} RESEARCH & ENGINEERING WORKS.`);
+        return;
+      }
+      if (head === 'yic' || head === 'predic' || head === 'malaysia') {
+        setSection('projects');
+        setProjectIndex(0);
+        setCliFeedback('OPENED GOLD MEDAL YIC 2023 MALAYSIA: PREDIC.');
+        return;
+      }
+      if (head === 'nasfia' || head === 'lanisara') {
+        setSection('projects');
+        setProjectIndex(1);
+        setCliFeedback('OPENED JUARA 1 NASFIA 2022: SMART LANISARA (BTT).');
+        return;
+      }
+      if (head === 'opsi' || head === 'aladin') {
+        setSection('projects');
+        setProjectIndex(2);
+        setCliFeedback('OPENED JUARA 3 OPSI 2022: ALADIN RABIES (FTR).');
+        return;
+      }
+      if (head === 'gallery' || head === 'galeri' || head === 'foto' || head === '3') {
+        setSection('gallery');
+        setGalleryTab('gallery');
+        setCliFeedback(`OPENED PHOTO GALLERY (${DEFAULT_GALLERY.length} ITEMS).`);
+        return;
+      }
+      if (head === 'news' || head === 'berita' || head === 'press' || head === 'tempo') {
+        setSection('gallery');
+        setGalleryTab('news');
+        setCliFeedback('OPENED INTERNATIONAL & NATIONAL PRESS COVERAGE.');
+        return;
+      }
+      if (head === 'open' && arg) {
+        const idx = parseInt(arg, 10) - 1;
+        if (!Number.isNaN(idx) && idx >= 0 && idx < PROJECTS.length) {
+          setSection('projects');
+          setProjectIndex(idx);
+          setCliFeedback(`OPENED PROJECT ${PROJECTS[idx].index}: ${PROJECTS[idx].title}.`);
+        } else {
+          setCliFeedback(`PROJECT INDEX "${arg}" OUT OF RANGE (1-${PROJECTS.length}).`);
+        }
+        return;
+      }
+      if (head === 'skills' || head === 'stack' || head === '4') {
+        setSection('skills');
+        setCliFeedback('DISPLAYING TECHNICAL CAPABILITY MATRIX.');
+        return;
+      }
+      if (
+        head === 'experience' ||
+        head === 'awards' ||
+        head === 'prestasi' ||
+        head === 'resume' ||
+        head === 'cv' ||
+        head === '5'
+      ) {
+        setSection('experience');
+        setCliFeedback('LOADED INTERNATIONAL & NATIONAL AWARDS + RESUME.');
+        return;
+      }
+      if (head === 'config' || head === 'edit' || head === 'settings' || head === '6') {
+        setSection('config');
+        setCliFeedback('OPENED CRT DISPLAY & IDENTITY STUDIO.');
+        return;
+      }
+      if (head === 'contact' || head === 'mail' || head === 'hire') {
+        setShowContact(true);
+        setCliFeedback(`CONTACT CHANNEL READY: ${profile.email}`);
+        return;
+      }
+      if (head === 'theme' || head === 'color') {
+        if (arg && THEME_ORDER.includes(arg as CrtTheme)) {
+          setTheme(arg as CrtTheme);
+          setCliFeedback(`PHOSPHOR THEME SWITCHED TO ${arg.toUpperCase()}.`);
+        } else {
+          cycleTheme();
+          setCliFeedback('CYCLED CRT PHOSPHOR COLOR.');
+        }
+        return;
+      }
+      if (head === 'lang') {
+        if (arg === 'id' || arg === 'en') {
+          setLang(arg);
+          setCliFeedback(`LANGUAGE SET TO ${arg.toUpperCase()}.`);
+        } else {
+          setLang((prev) => (prev === 'en' ? 'id' : 'en'));
+          setCliFeedback('TOGGLED INTERFACE LANGUAGE.');
+        }
+        return;
+      }
+      if (head === 'clear' || head === 'reset') {
+        setShowShortcuts(false);
+        setShowContact(false);
+        setSection('portrait');
+        setCliFeedback('TERMINAL BUFFER CLEARED.');
+        return;
+      }
+
+      setCliFeedback(`UNKNOWN COMMAND "${raw.trim()}". TYPE "help" FOR AVAILABLE COMMANDS.`);
+    },
+    [cycleTheme, portraitMode, profile.email, profile.name]
+  );
+
+  // Global Keyboard Navigation (skipped when typing inside inputs/textareas)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.isContentEditable;
+
+      if (e.key === 'Escape') {
+        if (activePdfProject) setActivePdfProject(null);
+        else if (activeGalleryItem) setActiveGalleryItem(null);
+        else if (showShortcuts) setShowShortcuts(false);
+        else if (showContact) setShowContact(false);
+        else if (isTyping) target?.blur();
+        return;
+      }
+
+      if (isTyping) return;
+
+      if (e.key >= '1' && e.key <= '6') {
+        const idx = parseInt(e.key, 10) - 1;
+        setSection(NAV_ITEMS[idx].id);
+        return;
+      }
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const curr = NAV_ITEMS.findIndex((n) => n.id === section);
+        setSection(NAV_ITEMS[(curr + 1) % NAV_ITEMS.length].id);
+        return;
+      }
+
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const curr = NAV_ITEMS.findIndex((n) => n.id === section);
+        setSection(NAV_ITEMS[(curr - 1 + NAV_ITEMS.length) % NAV_ITEMS.length].id);
+        return;
+      }
+
+      const lower = e.key.toLowerCase();
+      if (lower === 'c') {
+        cycleTheme();
+      } else if (lower === 'b') {
+        setSection('portrait');
+        cyclePortraitMode();
+      } else if (lower === 'u') {
+        setSection('portrait');
+      } else if (lower === 'p') {
+        setSection('projects');
+      } else if (lower === 'g') {
+        setSection('gallery');
+      } else if (lower === 'r') {
+        setSection('experience');
+      } else if (lower === 'm') {
+        setShowContact(true);
+      } else if (lower === 'f') {
+        setFullscreen((prev) => !prev);
+      } else if (e.key === '?') {
+        setShowShortcuts((prev) => !prev);
+      } else if (e.key === '/') {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeGalleryItem, activePdfProject, cyclePortraitMode, cycleTheme, section, showContact, showShortcuts]);
+
+  const activeNav = NAV_ITEMS.find((n) => n.id === section) ?? NAV_ITEMS[0];
+
+  return (
+    <div
+      data-crt-theme={theme}
+      className={`min-h-screen w-full font-crt transition-colors duration-200 flex items-center justify-center ${
+        fullscreen ? 'p-0 bg-[#070401]' : 'p-2 sm:p-5 lg:p-8 bg-[#e4e0d8]'
+      }`}
+    >
+      {/* Desktop Browser / Terminal Window Chrome */}
+      <div
+        className={`w-full flex flex-col overflow-hidden bg-[#17191d] shadow-[0_28px_70px_rgba(0,0,0,0.34)] border border-black/30 transition-all duration-200 ${
+          fullscreen
+            ? 'min-h-screen max-w-none rounded-none'
+            : 'max-w-[1220px] rounded-xl'
+        }`}
+      >
+        {/* Minimal Window Titlebar matching reference */}
+        <div className="flex items-center justify-between px-4 py-2.5 bg-[#1e2126] border-b border-white/5 select-none">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f]" />
+          </div>
+
+          <div className="hidden sm:flex items-center justify-center px-10 py-1 rounded bg-black/30 text-[11px] tracking-widest text-zinc-400">
+            {profile.domain.toLowerCase()} — tty0
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setLang((l) => (l === 'en' ? 'id' : 'en'))}
+              className="px-2 py-0.5 text-[10px] tracking-wider text-zinc-300 hover:text-white border border-white/15 rounded cursor-pointer whitespace-nowrap"
+            >
+              {lang.toUpperCase()}
+            </button>
+            <button
+              type="button"
+              onClick={() => setFullscreen((f) => !f)}
+              aria-label={fullscreen ? 'Exit fullscreen frame' : 'Fullscreen frame'}
+              className="p-1 text-zinc-400 hover:text-white cursor-pointer"
+            >
+              {fullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* CRT Phosphor Screen */}
+        <div
+          className={`relative flex-1 bg-[var(--crt-bg)] text-[var(--crt-primary)] p-4 sm:p-7 lg:p-9 flex flex-col justify-between gap-4 overflow-hidden ${
+            scanlines ? 'crt-scanlines' : ''
+          } crt-vignette`}
+        >
+          {/* 1. TOP TERMINAL STATUS HEADER */}
+          <header className="relative z-10 flex items-center justify-between gap-4 text-xs sm:text-[13px] tracking-widest crt-text-glow">
+            <button
+              type="button"
+              onClick={() => setSection('portrait')}
+              className="text-left hover:text-[var(--crt-bright)] transition-colors truncate cursor-pointer"
+            >
+              ↗ {profile.handle}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowContact(true)}
+              className="text-right hover:text-[var(--crt-bright)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {profile.domain} ↗
+            </button>
+          </header>
+
+          {/* 2. EMBLEM + INVERTED AMBER HERO BANNER (Signature of Reference) */}
+          <section className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
+            <div className="pl-1 sm:pl-2">
+              <PixelEmblem />
+            </div>
+
+            <div className="flex-1 w-full bg-[var(--crt-primary)] text-[var(--crt-invert-text)] px-3.5 py-2.5 crt-box-glow">
+              <div className="text-xs sm:text-[13px] font-bold tracking-wider">
+                {lang === 'id' ? profile.bannerTitleId : profile.bannerTitleEn}
+              </div>
+              <p className="text-[11px] sm:text-xs font-medium leading-snug tracking-wide mt-0.5">
+                {lang === 'id' ? profile.bannerBodyId : profile.bannerBodyEn}
+              </p>
+            </div>
+          </section>
+
+          {/* 3. MAIN 2-COLUMN CRT WORKSPACE */}
+          <main className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 border-t border-dotted border-[var(--crt-muted)] pt-4">
+            {/* LEFT COLUMN: MAIN VIEWPORT (Portrait Binary / Projects / Stack / Exp / Config) */}
+            <div className="lg:col-span-7 flex flex-col min-h-[390px]">
+              <div className="flex items-center justify-between text-[11px] tracking-widest text-[var(--crt-bright)] crt-text-glow mb-2.5">
+                <span>
+                  MODULE 0{activeNav.num}: {lang === 'id' ? activeNav.labelId : activeNav.labelEn}
+                </span>
+                <span className="hidden sm:inline text-[var(--crt-muted)] select-none">
+                  ·······························
+                </span>
+                <span className="text-[var(--crt-dim)]">{profile.location}</span>
+              </div>
+
+              <div className="flex-1">
+                {section === 'portrait' && (
+                  <BinaryPortraitCanvas
+                    photoUrl={profile.photoUrl}
+                    mode={portraitMode}
+                    onModeChange={setPortraitMode}
+                    theme={theme}
+                    density={density}
+                    shimmer={shimmer}
+                    contrast={contrast}
+                    lang={lang}
+                    bioQuote={lang === 'id' ? profile.bioQuoteId : profile.bioQuoteEn}
+                  />
+                )}
+                {section === 'projects' && (
+                  <ProjectsView
+                    lang={lang}
+                    selectedIndex={projectIndex}
+                    onSelectIndex={setProjectIndex}
+                    onOpenPdf={(proj) => setActivePdfProject(proj)}
+                  />
+                )}
+                {section === 'gallery' && (
+                  <GalleryNewsView
+                    lang={lang}
+                    tab={galleryTab}
+                    onTabChange={setGalleryTab}
+                    items={DEFAULT_GALLERY}
+                    onSelectPhoto={(item) => setActiveGalleryItem(item)}
+                  />
+                )}
+                {section === 'skills' && <SkillsView lang={lang} />}
+                {section === 'experience' && (
+                  <ExperienceView lang={lang} profile={profile} />
+                )}
+                {section === 'config' && (
+                  <ConfigView
+                    theme={theme}
+                    onThemeChange={setTheme}
+                    portraitMode={portraitMode}
+                    onPortraitModeChange={setPortraitMode}
+                    density={density}
+                    onDensityChange={setDensity}
+                    scanlines={scanlines}
+                    onScanlinesChange={setScanlines}
+                    shimmer={shimmer}
+                    onShimmerChange={setShimmer}
+                    contrast={contrast}
+                    onContrastChange={setContrast}
+                    lang={lang}
+                    onLangChange={setLang}
+                    profile={profile}
+                    onProfileChange={setProfile}
+                    onResetProfile={() => setProfile(DEFAULT_PROFILE)}
+                  />
+                )}
+              </div>
+            </div>
+
+            {/* RIGHT COLUMN: NAVIGATION, KEYBOARD SHORTCUTS & ACTION STACK */}
+            <aside className="lg:col-span-5 flex flex-col justify-between gap-4 border-t lg:border-t-0 lg:border-l border-dotted border-[var(--crt-muted)] pt-4 lg:pt-0 lg:pl-6">
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <div className="text-[11px] tracking-widest text-[var(--crt-dim)]">
+                    {profile.name} · YIC GOLD · NASFIA #1 · OPSI #3
+                  </div>
+                  <div className="text-xs sm:text-[13px] font-semibold tracking-wider text-[var(--crt-bright)] crt-text-glow border-b border-dotted border-[var(--crt-muted)] pb-2">
+                    {lang === 'id' ? 'MENU UTAMA / 6 MODUL' : 'PORTFOLIO / 6 MODULES'}
+                  </div>
+                </div>
+
+                {/* Numbered Terminal Menu */}
+                <nav aria-label="Terminal Sections" className="space-y-1">
+                  {NAV_ITEMS.map((item) => {
+                    const active = section === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setSection(item.id)}
+                        className={`w-full text-left px-2.5 py-1.5 text-xs sm:text-[13px] tracking-wider transition-colors flex items-center justify-between cursor-pointer ${
+                          active
+                            ? 'bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold crt-box-glow'
+                            : 'text-[var(--crt-primary)] hover:bg-[var(--crt-surface)] hover:text-[var(--crt-bright)]'
+                        }`}
+                      >
+                        <span className="whitespace-nowrap">
+                          {active ? '>' : ' '} {item.num} {lang === 'id' ? item.labelId : item.labelEn}
+                        </span>
+                        {active && <span className="text-[10px]">ACTIVE</span>}
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                {/* Keyboard Instruction */}
+                <div className="text-[11px] leading-relaxed tracking-wider text-[var(--crt-dim)] pt-1">
+                  <div>KEYBOARD READY</div>
+                  <div>↑↓ SELECT · 1-6 JUMP · / CLI</div>
+                </div>
+
+                {/* Quick Utility Keybinds */}
+                <div className="space-y-1.5 pt-1 text-xs tracking-wider border-t border-dotted border-[var(--crt-muted)]">
+                  <button
+                    type="button"
+                    onClick={() => setSection('portrait')}
+                    className="w-full flex items-center justify-between py-0.5 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] cursor-pointer"
+                  >
+                    <span>{lang === 'id' ? 'LIHAT PROFIL [U]' : 'READ PROFILE [U]'}</span>
+                    <span>↵</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowShortcuts(true)}
+                    className="w-full flex items-center justify-between py-0.5 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] cursor-pointer"
+                  >
+                    <span>{lang === 'id' ? 'SEMUA PINTASAN [?]' : 'ALL SHORTCUTS [?]'}</span>
+                    <span>↵</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={cycleTheme}
+                    className="w-full flex items-center justify-between py-0.5 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] cursor-pointer"
+                  >
+                    <span>COLOR: {theme.toUpperCase()} [C]</span>
+                    <span>↻</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSection('portrait');
+                      cyclePortraitMode();
+                    }}
+                    className="w-full flex items-center justify-between py-0.5 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] cursor-pointer"
+                  >
+                    <span>PORTRAIT: {portraitMode.toUpperCase()} [B]</span>
+                    <span>↻</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Bottom-Right Framed Action Block matching reference */}
+              <div className="border border-[var(--crt-primary)] bg-[var(--crt-surface)]/40 divide-y divide-[var(--crt-muted)] text-xs tracking-wider">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSection('gallery');
+                    setGalleryTab('news');
+                  }}
+                  className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-[var(--crt-primary)] hover:text-[var(--crt-invert-text)] transition-colors cursor-pointer"
+                >
+                  <span>{lang === 'id' ? 'GALERI & BERITA' : 'GALLERY & PRESS'}</span>
+                  <span>[G]</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSection('experience')}
+                  className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-[var(--crt-primary)] hover:text-[var(--crt-invert-text)] transition-colors cursor-pointer"
+                >
+                  <span>{lang === 'id' ? 'PRESTASI / CV' : 'AWARDS / CV'}</span>
+                  <span>[R]</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowContact(true)}
+                  className="w-full flex items-center justify-between px-3 py-1.5 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold hover:bg-[var(--crt-bright)] transition-colors cursor-pointer"
+                >
+                  <span>{lang === 'id' ? 'HUBUNGI SAYA' : 'CONTACT ME'}</span>
+                  <span>[M]</span>
+                </button>
+              </div>
+            </aside>
+          </main>
+
+          {/* 4. BOTTOM INTERACTIVE CLI PROMPT ("YOU >") */}
+          <footer className="relative z-10 border-t border-dotted border-[var(--crt-muted)] pt-3 space-y-1.5">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                executeCommand(cliInput);
+              }}
+              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
+            >
+              <div
+                onClick={() => inputRef.current?.focus()}
+                className="flex-1 flex items-center gap-2 bg-[var(--crt-surface)]/55 border border-[var(--crt-muted)] focus-within:border-[var(--crt-primary)] px-3 py-1.5 cursor-text"
+              >
+                <span className="text-xs font-bold tracking-wider text-[var(--crt-bright)] whitespace-nowrap shrink-0">
+                  YOU &gt;
+                </span>
+                <span className="w-2 h-3.5 bg-[var(--crt-primary)] animate-crt-blink shrink-0" />
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={cliInput}
+                  onChange={(e) => setCliInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowUp' && cliHistory.length > 0) {
+                      e.preventDefault();
+                      const nextIdx = Math.min(cliHistory.length - 1, historyCursor + 1);
+                      setHistoryCursor(nextIdx);
+                      setCliInput(cliHistory[nextIdx]);
+                    } else if (e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      if (historyCursor <= 0) {
+                        setHistoryCursor(-1);
+                        setCliInput('');
+                      } else {
+                        const nextIdx = historyCursor - 1;
+                        setHistoryCursor(nextIdx);
+                        setCliInput(cliHistory[nextIdx]);
+                      }
+                    }
+                  }}
+                  placeholder={
+                    lang === 'id'
+                      ? 'ketik perintah: binary, ascii, projects, theme green, help...'
+                      : 'type command: binary, ascii, projects, theme green, help...'
+                  }
+                  aria-label="Terminal command input"
+                  className="w-full bg-transparent text-xs text-[var(--crt-bright)] placeholder:text-[var(--crt-dim)]/75 focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="px-5 py-1.5 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] text-xs font-bold tracking-wider hover:bg-[var(--crt-bright)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                SEND ↵
+              </button>
+            </form>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] tracking-wider text-[var(--crt-dim)]">
+              <span>↳ {cliFeedback}</span>
+              <span className="hidden sm:inline">
+                {profile.email} · {profile.github}
+              </span>
+            </div>
+          </footer>
+
+          {/* CRT Overlays */}
+          {showShortcuts && (
+            <ShortcutsOverlay lang={lang} onClose={() => setShowShortcuts(false)} />
+          )}
+          {showContact && (
+            <ContactOverlay
+              lang={lang}
+              profile={profile}
+              onClose={() => setShowContact(false)}
+            />
+          )}
+          {activePdfProject && (
+            <CrtPdfViewer
+              lang={lang}
+              project={activePdfProject}
+              onClose={() => setActivePdfProject(null)}
+            />
+          )}
+          {activeGalleryItem && (
+            <PhotoLightboxOverlay
+              lang={lang}
+              item={activeGalleryItem}
+              onClose={() => setActiveGalleryItem(null)}
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

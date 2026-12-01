@@ -1,0 +1,6 @@
+{
+  "name": "CRT Terminal Portfolio",
+  "description": "Interactive amber CRT terminal developer portfolio featuring real-time photo-to-binary & ASCII portrait rendering, keyboard navigation, and live CLI commands.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
