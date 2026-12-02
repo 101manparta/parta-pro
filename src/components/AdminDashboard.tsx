@@ -126,7 +126,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setAuthUser(cred.user);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Login Google dibatalkan atau gagal.';
-      if (!msg.includes('popup-closed-by-user')) {
+      if (msg.includes('auth/unauthorized-domain')) {
+        setAuthError(
+          `Domain "${window.location.hostname}" belum diizinkan. Tambahkan domain ini di Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+      } else if (!msg.includes('popup-closed-by-user')) {
         setAuthError(msg);
       }
     } finally {
