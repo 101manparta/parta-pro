@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "parta-pro",
+  "name": "swe",
   "compatibility_date": "2025-12-01",
   "assets": {
     "directory": "./dist",
