@@ -92,7 +92,7 @@ export default function App() {
   const [projectIndex, setProjectIndex] = useState(0);
   const [theme, setTheme] = useState<CrtTheme>('amber');
   const [portraitMode, setPortraitMode] = useState<PortraitMode>('binary');
-  const [density, setDensity] = useState<'compact' | 'standard' | 'high'>('standard');
+  const [density, setDensity] = useState<'compact' | 'standard' | 'high'>('high');
   const [scanlines, setScanlines] = useState(true);
   const [shimmer, setShimmer] = useState(true);
   const [contrast, setContrast] = useState(1.25);
@@ -662,7 +662,7 @@ export default function App() {
                     onResetDisplay={() => {
                       setTheme('amber');
                       setPortraitMode('binary');
-                      setDensity('standard');
+                      setDensity('high');
                       setScanlines(true);
                       setShimmer(true);
                       setContrast(1.25);
