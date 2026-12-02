@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Maximize2, Minimize2 } from 'lucide-react';
+import { AdminDashboard } from './components/AdminDashboard';
 import { BinaryPortraitCanvas } from './components/BinaryPortraitCanvas';
 import { CrtPdfViewer } from './components/CrtPdfViewer';
 import {
@@ -12,11 +13,12 @@ import {
   ShortcutsOverlay,
   SkillsView,
 } from './components/CrtScreenViews';
-import { DEFAULT_GALLERY, DEFAULT_PROFILE, PROJECTS } from './data/portfolioData';
+import { DEFAULT_PORTFOLIO_DATA } from './data/portfolioData';
 import {
   CrtTheme,
   GalleryItem,
   Language,
+  PortfolioPayload,
   PortfolioSection,
   PortraitMode,
   ProfileData,
@@ -78,7 +80,12 @@ const PixelEmblem: React.FC = () => {
   );
 };
 
+const isAdminRoute = () => window.location.pathname.replace(/\/+$/, '') === '/admin';
+
 export default function App() {
+  const [adminRoute, setAdminRoute] = useState<boolean>(() => isAdminRoute());
+  const [portfolio, setPortfolio] = useState<PortfolioPayload>(DEFAULT_PORTFOLIO_DATA);
+
   const [section, setSection] = useState<PortfolioSection>('portrait');
   const [projectIndex, setProjectIndex] = useState(0);
   const [theme, setTheme] = useState<CrtTheme>('amber');
@@ -88,7 +95,6 @@ export default function App() {
   const [shimmer, setShimmer] = useState(true);
   const [contrast, setContrast] = useState(1.25);
   const [lang, setLang] = useState<Language>('id');
-  const [profile, setProfile] = useState<ProfileData>(DEFAULT_PROFILE);
 
   const [fullscreen, setFullscreen] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
@@ -104,6 +110,41 @@ export default function App() {
   const [cliHistory, setCliHistory] = useState<string[]>([]);
   const [historyCursor, setHistoryCursor] = useState<number>(-1);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const profile = portfolio.profile;
+  const setProfile = useCallback((nextProfile: ProfileData) => {
+    setPortfolio((prev) => ({ ...prev, profile: nextProfile }));
+  }, []);
+
+  const navigateTo = useCallback((path: '/' | '/admin') => {
+    if (window.location.pathname !== path) {
+      window.history.pushState(null, '', path);
+    }
+    setAdminRoute(path === '/admin');
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => setAdminRoute(isAdminRoute());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/portfolio')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: PortfolioPayload | null) => {
+        if (active && data && data.profile && Array.isArray(data.projects)) {
+          setPortfolio(data);
+        }
+      })
+      .catch(() => {
+        // Keep bundled defaults if offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const cycleTheme = useCallback(() => {
     setTheme((prev) => THEME_ORDER[(THEME_ORDER.indexOf(prev) + 1) % THEME_ORDER.length]);
@@ -164,7 +205,7 @@ export default function App() {
       }
       if (head === 'projects' || head === 'works' || head === 'riset' || head === '2') {
         setSection('projects');
-        setCliFeedback(`LOADED ${PROJECTS.length} RESEARCH & ENGINEERING WORKS.`);
+        setCliFeedback(`LOADED ${portfolio.projects.length} RESEARCH & ENGINEERING WORKS.`);
         return;
       }
       if (head === 'yic' || head === 'predic' || head === 'malaysia') {
@@ -175,20 +216,20 @@ export default function App() {
       }
       if (head === 'nasfia' || head === 'lanisara') {
         setSection('projects');
-        setProjectIndex(1);
+        setProjectIndex(Math.min(1, Math.max(0, portfolio.projects.length - 1)));
         setCliFeedback('OPENED JUARA 1 NASFIA 2022: SMART LANISARA (BTT).');
         return;
       }
       if (head === 'opsi' || head === 'aladin') {
         setSection('projects');
-        setProjectIndex(2);
+        setProjectIndex(Math.min(2, Math.max(0, portfolio.projects.length - 1)));
         setCliFeedback('OPENED JUARA 3 OPSI 2022: ALADIN RABIES (FTR).');
         return;
       }
-      if (head === 'gallery' || head === 'galeri' || head === 'foto' || head === '3') {
+      if (head === 'gallery' || head === 'galeri' || head === 'foto' || head === 'video' || head === '3') {
         setSection('gallery');
         setGalleryTab('gallery');
-        setCliFeedback(`OPENED PHOTO GALLERY (${DEFAULT_GALLERY.length} ITEMS).`);
+        setCliFeedback(`OPENED MEDIA GALLERY (${portfolio.gallery.length} ITEMS).`);
         return;
       }
       if (head === 'news' || head === 'berita' || head === 'press' || head === 'tempo') {
@@ -197,14 +238,23 @@ export default function App() {
         setCliFeedback('OPENED INTERNATIONAL & NATIONAL PRESS COVERAGE.');
         return;
       }
+      if (head === 'admin') {
+        navigateTo('/admin');
+        setCliFeedback('NAVIGATED TO /ADMIN DASHBOARD.');
+        return;
+      }
       if (head === 'open' && arg) {
         const idx = parseInt(arg, 10) - 1;
-        if (!Number.isNaN(idx) && idx >= 0 && idx < PROJECTS.length) {
+        if (!Number.isNaN(idx) && idx >= 0 && idx < portfolio.projects.length) {
           setSection('projects');
           setProjectIndex(idx);
-          setCliFeedback(`OPENED PROJECT ${PROJECTS[idx].index}: ${PROJECTS[idx].title}.`);
+          setCliFeedback(
+            `OPENED PROJECT ${portfolio.projects[idx].index}: ${portfolio.projects[idx].title}.`
+          );
         } else {
-          setCliFeedback(`PROJECT INDEX "${arg}" OUT OF RANGE (1-${PROJECTS.length}).`);
+          setCliFeedback(
+            `PROJECT INDEX "${arg}" OUT OF RANGE (1-${portfolio.projects.length}).`
+          );
         }
         return;
       }
@@ -265,11 +315,20 @@ export default function App() {
 
       setCliFeedback(`UNKNOWN COMMAND "${raw.trim()}". TYPE "help" FOR AVAILABLE COMMANDS.`);
     },
-    [cycleTheme, portraitMode, profile.email, profile.name]
+    [
+      cycleTheme,
+      navigateTo,
+      portfolio.gallery.length,
+      portfolio.projects,
+      portraitMode,
+      profile.email,
+      profile.name,
+    ]
   );
 
-  // Global Keyboard Navigation (skipped when typing inside inputs/textareas)
+  // Global Keyboard Navigation (skipped when on /admin or typing inside inputs/textareas)
   useEffect(() => {
+    if (adminRoute) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const isTyping =
@@ -336,9 +395,49 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeGalleryItem, activePdfProject, cyclePortraitMode, cycleTheme, section, showContact, showShortcuts]);
+  }, [
+    activeGalleryItem,
+    activePdfProject,
+    adminRoute,
+    cyclePortraitMode,
+    cycleTheme,
+    section,
+    showContact,
+    showShortcuts,
+  ]);
+
+  if (adminRoute) {
+    return (
+      <AdminDashboard
+        portfolio={portfolio}
+        onPortfolioSaved={(next) => setPortfolio(next)}
+        onNavigateHome={() => navigateTo('/')}
+      />
+    );
+  }
 
   const activeNav = NAV_ITEMS.find((n) => n.id === section) ?? NAV_ITEMS[0];
+
+  const handleOpenCvPdf = () => {
+    if (!profile.cvPdfUrl) return;
+    setActivePdfProject({
+      id: 'curriculum-vitae',
+      index: 'CV',
+      title: `CURRICULUM VITAE — ${profile.name}`,
+      year: profile.cvUpdatedAt || 'RESUME',
+      category: 'CV / RESUME',
+      role: lang === 'id' ? profile.roleId : profile.roleEn,
+      awardId: 'DOKUMEN CURRICULUM VITAE RESMI',
+      awardEn: 'OFFICIAL CURRICULUM VITAE',
+      summaryEn: '',
+      summaryId: '',
+      impactEn: '',
+      impactId: '',
+      stack: [],
+      asciiDiagram: [],
+      pdfUrl: profile.cvPdfUrl,
+    });
+  };
 
   return (
     <div
@@ -457,6 +556,7 @@ export default function App() {
                 {section === 'projects' && (
                   <ProjectsView
                     lang={lang}
+                    projects={portfolio.projects}
                     selectedIndex={projectIndex}
                     onSelectIndex={setProjectIndex}
                     onOpenPdf={(proj) => setActivePdfProject(proj)}
@@ -467,13 +567,19 @@ export default function App() {
                     lang={lang}
                     tab={galleryTab}
                     onTabChange={setGalleryTab}
-                    items={DEFAULT_GALLERY}
+                    items={portfolio.gallery}
+                    pressItems={portfolio.press}
                     onSelectPhoto={(item) => setActiveGalleryItem(item)}
                   />
                 )}
-                {section === 'skills' && <SkillsView lang={lang} />}
+                {section === 'skills' && <SkillsView lang={lang} skillGroups={portfolio.skills} />}
                 {section === 'experience' && (
-                  <ExperienceView lang={lang} profile={profile} />
+                  <ExperienceView
+                    lang={lang}
+                    profile={profile}
+                    experiences={portfolio.experiences}
+                    onOpenCvPdf={handleOpenCvPdf}
+                  />
                 )}
                 {section === 'config' && (
                   <ConfigView
@@ -493,7 +599,8 @@ export default function App() {
                     onLangChange={setLang}
                     profile={profile}
                     onProfileChange={setProfile}
-                    onResetProfile={() => setProfile(DEFAULT_PROFILE)}
+                    onResetProfile={() => setProfile(DEFAULT_PORTFOLIO_DATA.profile)}
+                    onOpenAdmin={() => navigateTo('/admin')}
                   />
                 )}
               </div>

@@ -47,12 +47,14 @@ export interface PressItem {
 
 export interface GalleryItem {
   id: string;
+  mediaType?: 'image' | 'video';
   titleEn: string;
   titleId: string;
   captionEn: string;
   captionId: string;
   date: string;
-  imageUrl: string;
+  imageUrl?: string;
+  videoUrl?: string;
 }
 
 export interface SkillGroup {
@@ -90,6 +92,17 @@ export interface ProfileData {
   bioQuoteEn: string;
   bioQuoteId: string;
   photoUrl: string;
+  cvPdfUrl?: string;
+  cvUpdatedAt?: string;
+}
+
+export interface PortfolioPayload {
+  profile: ProfileData;
+  projects: ProjectItem[];
+  gallery: GalleryItem[];
+  press: PressItem[];
+  skills: SkillGroup[];
+  experiences: ExperienceItem[];
 }
 
 export interface AsciiCell {

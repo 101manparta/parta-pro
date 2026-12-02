@@ -1,19 +1,16 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Check, Copy, RotateCcw, X } from 'lucide-react';
-import {
-  EXPERIENCES,
-  PRESS_NEWS,
-  PROJECTS,
-  SHORTCUTS_LIST,
-  SKILL_GROUPS,
-} from '../data/portfolioData';
+import { ArrowUpRight, Check, Copy, FileText, Play, RotateCcw, X } from 'lucide-react';
+import { SHORTCUTS_LIST } from '../data/portfolioData';
 import {
   CrtTheme,
+  ExperienceItem,
   GalleryItem,
   Language,
   PortraitMode,
+  PressItem,
   ProfileData,
   ProjectItem,
+  SkillGroup,
 } from '../types/portfolio';
 
 /* -------------------------------------------------------------------------- */
@@ -22,6 +19,7 @@ import {
 
 interface ProjectsViewProps {
   lang: Language;
+  projects: ProjectItem[];
   selectedIndex: number;
   onSelectIndex: (idx: number) => void;
   onOpenPdf: (project: ProjectItem) => void;
@@ -29,26 +27,39 @@ interface ProjectsViewProps {
 
 export const ProjectsView: React.FC<ProjectsViewProps> = ({
   lang,
+  projects,
   selectedIndex,
   onSelectIndex,
   onOpenPdf,
 }) => {
-  const activeProject: ProjectItem = PROJECTS[selectedIndex] ?? PROJECTS[0];
+  const safeIndex = Math.min(selectedIndex, Math.max(0, projects.length - 1));
+  const activeProject: ProjectItem | undefined = projects[safeIndex];
+
+  if (!activeProject) {
+    return (
+      <div className="flex items-center justify-center h-full border border-[var(--crt-muted)] p-6 text-xs text-[var(--crt-dim)]">
+        {lang === 'id' ? 'BELUM ADA PROYEK RISET.' : 'NO RESEARCH PROJECTS YET.'}
+      </div>
+    );
+  }
+
   const awardText = lang === 'id' ? activeProject.awardId : activeProject.awardEn;
 
   return (
     <div className="flex flex-col h-full gap-3">
       <div className="flex items-center justify-between text-[11px] tracking-widest text-[var(--crt-dim)] border-b border-dotted border-[var(--crt-muted)] pb-2">
         <span>
-          {lang === 'id' ? 'ARSIP RISET & KARYA TERPILIH (01-04)' : 'SELECTED RESEARCH & WORKS (01-04)'}
+          {lang === 'id'
+            ? `ARSIP RISET & KARYA TERPILIH (01-${String(projects.length).padStart(2, '0')})`
+            : `SELECTED RESEARCH & WORKS (01-${String(projects.length).padStart(2, '0')})`}
         </span>
-        <span>{PROJECTS.length} ENTRIES</span>
+        <span>{projects.length} ENTRIES</span>
       </div>
 
       {/* Horizontal selector row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-        {PROJECTS.map((proj, idx) => {
-          const active = idx === selectedIndex;
+        {projects.map((proj, idx) => {
+          const active = idx === safeIndex;
           return (
             <button
               key={proj.id}
@@ -168,10 +179,14 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
 /* 2. TECH STACK VIEW                                                         */
 /* -------------------------------------------------------------------------- */
 
-export const SkillsView: React.FC<{ lang: Language }> = ({ lang }) => {
+export const SkillsView: React.FC<{ lang: Language; skillGroups: SkillGroup[] }> = ({
+  lang,
+  skillGroups,
+}) => {
   const renderAsciiBar = (level: number) => {
-    const filled = '█'.repeat(level);
-    const empty = '░'.repeat(10 - level);
+    const safeLevel = Math.max(0, Math.min(10, Math.round(level)));
+    const filled = '█'.repeat(safeLevel);
+    const empty = '░'.repeat(10 - safeLevel);
     return `[${filled}${empty}]`;
   };
 
@@ -185,7 +200,7 @@ export const SkillsView: React.FC<{ lang: Language }> = ({ lang }) => {
       </div>
 
       <div className="flex-1 space-y-3.5 overflow-y-auto crt-scroll pr-1">
-        {SKILL_GROUPS.map((grp) => (
+        {skillGroups.map((grp) => (
           <div key={grp.group} className="space-y-1.5">
             <div className="text-xs font-bold tracking-wider text-[var(--crt-bright)] crt-text-glow">
               {grp.group}
@@ -228,7 +243,9 @@ export const SkillsView: React.FC<{ lang: Language }> = ({ lang }) => {
 export const ExperienceView: React.FC<{
   lang: Language;
   profile: ProfileData;
-}> = ({ lang, profile }) => {
+  experiences: ExperienceItem[];
+  onOpenCvPdf?: () => void;
+}> = ({ lang, profile, experiences, onOpenCvPdf }) => {
   const [copiedResume, setCopiedResume] = useState(false);
 
   const handleCopyResume = async () => {
@@ -236,7 +253,7 @@ export const ExperienceView: React.FC<{
       `${profile.name} — ${lang === 'id' ? profile.roleId : profile.roleEn}`,
       `${profile.location} · ${profile.email} · ${profile.github}`,
       '',
-      ...EXPERIENCES.flatMap((exp) => [
+      ...experiences.flatMap((exp) => [
         `${exp.period} | ${exp.role} @ ${exp.company}`,
         ...(lang === 'id' ? exp.highlightsId : exp.highlightsEn).map((h) => `  - ${h}`),
         '',
@@ -254,22 +271,34 @@ export const ExperienceView: React.FC<{
 
   return (
     <div className="flex flex-col h-full justify-between gap-3">
-      <div className="flex items-center justify-between text-[11px] tracking-widest text-[var(--crt-dim)] border-b border-dotted border-[var(--crt-muted)] pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] tracking-widest text-[var(--crt-dim)] border-b border-dotted border-[var(--crt-muted)] pb-2">
         <span>{lang === 'id' ? 'PRESTASI NASIONAL & RIWAYAT' : 'NATIONAL AWARDS & EXPERIENCE'}</span>
-        <button
-          type="button"
-          onClick={handleCopyResume}
-          className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)] cursor-pointer"
-        >
-          {copiedResume ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-          <span>{copiedResume ? 'COPIED' : 'COPY CV TXT'}</span>
-        </button>
+        <div className="flex items-center gap-1.5">
+          {profile.cvPdfUrl && onOpenCvPdf && (
+            <button
+              type="button"
+              onClick={onOpenCvPdf}
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold hover:bg-[var(--crt-bright)] cursor-pointer whitespace-nowrap"
+            >
+              <FileText className="w-3 h-3" />
+              <span>{lang === 'id' ? 'LIHAT CV (PDF)' : 'VIEW CV (PDF)'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleCopyResume}
+            className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)] cursor-pointer whitespace-nowrap"
+          >
+            {copiedResume ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+            <span>{copiedResume ? 'COPIED' : 'COPY CV TXT'}</span>
+          </button>
+        </div>
       </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto crt-scroll pr-1">
-        {EXPERIENCES.map((exp) => (
+        {experiences.map((exp, idx) => (
           <div
-            key={`${exp.company}-${exp.period}`}
+            key={`${exp.company}-${exp.period}-${idx}`}
             className="border border-[var(--crt-muted)]/80 p-3 bg-[var(--crt-surface)]/35 space-y-1.5"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -317,6 +346,7 @@ interface ConfigViewProps {
   profile: ProfileData;
   onProfileChange: (p: ProfileData) => void;
   onResetProfile: () => void;
+  onOpenAdmin?: () => void;
 }
 
 export const ConfigView: React.FC<ConfigViewProps> = ({
@@ -337,6 +367,7 @@ export const ConfigView: React.FC<ConfigViewProps> = ({
   profile,
   onProfileChange,
   onResetProfile,
+  onOpenAdmin,
 }) => {
   const themes: { id: CrtTheme; label: string }[] = [
     { id: 'amber', label: 'AMBER' },
@@ -526,15 +557,26 @@ export const ConfigView: React.FC<ConfigViewProps> = ({
               className="bg-[var(--crt-bg)] border border-[var(--crt-muted)] px-2.5 py-1.5 text-xs text-[var(--crt-primary)] focus:outline-none focus:border-[var(--crt-primary)]"
             />
           </div>
-          <div className="text-[10px] text-[var(--crt-dim)]">
-            MODE: {portraitMode.toUpperCase()}
-            <button
-              type="button"
-              onClick={() => onPortraitModeChange('binary')}
-              className="ml-2 underline hover:text-[var(--crt-primary)] cursor-pointer"
-            >
-              {lang === 'id' ? 'KEMBALI KE BINER' : 'SWITCH TO BINARY'}
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[var(--crt-dim)] pt-1">
+            <div>
+              MODE: {portraitMode.toUpperCase()}
+              <button
+                type="button"
+                onClick={() => onPortraitModeChange('binary')}
+                className="ml-2 underline hover:text-[var(--crt-primary)] cursor-pointer"
+              >
+                {lang === 'id' ? 'KEMBALI KE BINER' : 'SWITCH TO BINARY'}
+              </button>
+            </div>
+            {onOpenAdmin && (
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className="px-2.5 py-1 border border-[var(--crt-primary)] text-[var(--crt-primary)] hover:bg-[var(--crt-primary)] hover:text-[var(--crt-invert-text)] font-bold cursor-pointer"
+              >
+                {lang === 'id' ? 'BUKA DASHBOARD /ADMIN →' : 'OPEN /ADMIN DASHBOARD →'}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -585,7 +627,7 @@ export const ShortcutsOverlay: React.FC<{
           {lang === 'id' ? 'CONTOH PERINTAH DI BARIS "YOU >":' : 'CLI COMMANDS AT "YOU >" PROMPT:'}
         </div>
         <div className="text-[var(--crt-dim)] leading-relaxed">
-          whoami · binary · ascii · split · yic · nasfia · opsi · galeri · berita · projects · skills · awards · contact · theme amber | green | cyan | mono · lang id | en · clear
+          whoami · binary · ascii · split · yic · nasfia · opsi · galeri · berita · projects · skills · awards · contact · admin · theme amber | green | cyan | mono · lang id | en · clear
         </div>
       </div>
     </div>
@@ -747,6 +789,7 @@ interface GalleryNewsViewProps {
   tab: 'gallery' | 'news';
   onTabChange: (t: 'gallery' | 'news') => void;
   items: GalleryItem[];
+  pressItems: PressItem[];
   onSelectPhoto: (item: GalleryItem) => void;
 }
 
@@ -755,6 +798,7 @@ export const GalleryNewsView: React.FC<GalleryNewsViewProps> = ({
   tab,
   onTabChange,
   items,
+  pressItems,
   onSelectPhoto,
 }) => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -783,7 +827,7 @@ export const GalleryNewsView: React.FC<GalleryNewsViewProps> = ({
                 : 'border-[var(--crt-muted)] text-[var(--crt-dim)] hover:border-[var(--crt-primary)] hover:text-[var(--crt-primary)]'
             }`}
           >
-            {lang === 'id' ? `GALERI FOTO (${items.length})` : `PHOTO GALLERY (${items.length})`}
+            {lang === 'id' ? `GALERI MEDIA (${items.length})` : `MEDIA GALLERY (${items.length})`}
           </button>
           <button
             type="button"
@@ -794,7 +838,7 @@ export const GalleryNewsView: React.FC<GalleryNewsViewProps> = ({
                 : 'border-[var(--crt-muted)] text-[var(--crt-dim)] hover:border-[var(--crt-primary)] hover:text-[var(--crt-primary)]'
             }`}
           >
-            {lang === 'id' ? `LIPUTAN BERITA (${PRESS_NEWS.length})` : `PRESS & NEWS (${PRESS_NEWS.length})`}
+            {lang === 'id' ? `LIPUTAN BERITA (${pressItems.length})` : `PRESS & NEWS (${pressItems.length})`}
           </button>
         </div>
 
@@ -806,40 +850,76 @@ export const GalleryNewsView: React.FC<GalleryNewsViewProps> = ({
       {/* Tab Body */}
       {tab === 'gallery' ? (
         <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto crt-scroll pr-1">
-          {items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSelectPhoto(item)}
-              className="group text-left border border-[var(--crt-muted)] hover:border-[var(--crt-primary)] bg-[var(--crt-surface)]/45 p-2.5 flex flex-col justify-between gap-2 transition-colors cursor-pointer"
-            >
-              <div className="relative w-full aspect-[4/3] bg-[var(--crt-bg)] border border-[var(--crt-muted)]/60 overflow-hidden flex items-center justify-center">
-                <img
-                  src={item.imageUrl}
-                  alt={lang === 'id' ? item.titleId : item.titleEn}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-contain transition-transform duration-200 group-hover:scale-[1.02]"
-                />
-                <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-[var(--crt-bg)]/90 border border-[var(--crt-primary)] text-[10px] text-[var(--crt-primary)]">
-                  {lang === 'id' ? 'PERBESAR ↗' : 'ZOOM ↗'}
-                </span>
-              </div>
-
-              <div className="space-y-0.5">
-                <div className="text-[10px] text-[var(--crt-dim)]">{item.date}</div>
-                <div className="text-xs font-bold text-[var(--crt-bright)] line-clamp-1">
-                  {lang === 'id' ? item.titleId : item.titleEn}
+          {items.map((item) => {
+            const isVideo = item.mediaType === 'video' || Boolean(item.videoUrl && !item.imageUrl);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectPhoto(item)}
+                className="group text-left border border-[var(--crt-muted)] hover:border-[var(--crt-primary)] bg-[var(--crt-surface)]/45 p-2.5 flex flex-col justify-between gap-2 transition-colors cursor-pointer"
+              >
+                <div className="relative w-full aspect-[4/3] bg-[var(--crt-bg)] border border-[var(--crt-muted)]/60 overflow-hidden flex items-center justify-center">
+                  {isVideo && item.videoUrl ? (
+                    <>
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={lang === 'id' ? item.titleId : item.titleEn}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-200"
+                        />
+                      ) : (
+                        <video
+                          src={item.videoUrl}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
+                        />
+                      )}
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover:bg-black/10 transition-colors">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--crt-bg)]/90 border border-[var(--crt-primary)] text-[var(--crt-bright)] text-[11px] font-bold">
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                          <span>VIDEO</span>
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <img
+                      src={item.imageUrl}
+                      alt={lang === 'id' ? item.titleId : item.titleEn}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+                    />
+                  )}
+                  <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-[var(--crt-bg)]/90 border border-[var(--crt-primary)] text-[10px] text-[var(--crt-primary)]">
+                    {isVideo
+                      ? lang === 'id'
+                        ? 'PUTAR ▶'
+                        : 'PLAY ▶'
+                      : lang === 'id'
+                      ? 'PERBESAR ↗'
+                      : 'ZOOM ↗'}
+                  </span>
                 </div>
-                <p className="text-[11px] text-[var(--crt-primary)]/90 line-clamp-2 leading-snug">
-                  {lang === 'id' ? item.captionId : item.captionEn}
-                </p>
-              </div>
-            </button>
-          ))}
+
+                <div className="space-y-0.5">
+                  <div className="text-[10px] text-[var(--crt-dim)]">{item.date}</div>
+                  <div className="text-xs font-bold text-[var(--crt-bright)] line-clamp-1">
+                    {lang === 'id' ? item.titleId : item.titleEn}
+                  </div>
+                  <p className="text-[11px] text-[var(--crt-primary)]/90 line-clamp-2 leading-snug">
+                    {lang === 'id' ? item.captionId : item.captionEn}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
         </div>
       ) : (
         <div className="flex-1 space-y-3 overflow-y-auto crt-scroll pr-1">
-          {PRESS_NEWS.map((article) => (
+          {pressItems.map((article) => (
             <div
               key={article.id}
               className="border border-[var(--crt-muted)] p-3.5 bg-[var(--crt-surface)]/45 space-y-2"
@@ -899,6 +979,7 @@ export const PhotoLightboxOverlay: React.FC<{
   onClose: () => void;
 }> = ({ lang, item, onClose }) => {
   const [crtTint, setCrtTint] = useState(false);
+  const isVideo = item.mediaType === 'video' || Boolean(item.videoUrl && !item.imageUrl);
 
   return (
     <div className="absolute inset-0 z-30 bg-[var(--crt-bg)]/98 p-4 sm:p-6 flex flex-col gap-3">
@@ -919,7 +1000,7 @@ export const PhotoLightboxOverlay: React.FC<{
                 : 'border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)]'
             }`}
           >
-            {crtTint ? 'CRT FILTER: ON' : 'ORIGINAL PHOTO'}
+            {crtTint ? 'CRT FILTER: ON' : isVideo ? 'ORIGINAL VIDEO' : 'ORIGINAL PHOTO'}
           </button>
           <button
             type="button"
@@ -932,14 +1013,27 @@ export const PhotoLightboxOverlay: React.FC<{
       </div>
 
       <div className="flex-1 border border-[var(--crt-muted)] bg-[#0b0805] p-3 flex items-center justify-center overflow-auto crt-scroll">
-        <img
-          src={item.imageUrl}
-          alt={lang === 'id' ? item.titleId : item.titleEn}
-          referrerPolicy="no-referrer"
-          className={`max-w-full max-h-full object-contain transition-[filter] duration-200 ${
-            crtTint ? 'grayscale contrast-125 sepia hue-rotate-[-15deg] saturate-200' : ''
-          }`}
-        />
+        {isVideo && item.videoUrl ? (
+          <video
+            src={item.videoUrl}
+            poster={item.imageUrl || undefined}
+            controls
+            autoPlay
+            playsInline
+            className={`max-w-full max-h-full outline-none transition-[filter] duration-200 ${
+              crtTint ? 'grayscale contrast-125 sepia hue-rotate-[-15deg] saturate-200' : ''
+            }`}
+          />
+        ) : (
+          <img
+            src={item.imageUrl}
+            alt={lang === 'id' ? item.titleId : item.titleEn}
+            referrerPolicy="no-referrer"
+            className={`max-w-full max-h-full object-contain transition-[filter] duration-200 ${
+              crtTint ? 'grayscale contrast-125 sepia hue-rotate-[-15deg] saturate-200' : ''
+            }`}
+          />
+        )}
       </div>
 
       <p className="text-xs text-[var(--crt-primary)] leading-relaxed">

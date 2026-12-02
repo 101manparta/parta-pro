@@ -1,11 +1,12 @@
-import {
+import type {
   ExperienceItem,
   GalleryItem,
+  PortfolioPayload,
   PressItem,
   ProfileData,
   ProjectItem,
   SkillGroup,
-} from '../types/portfolio';
+} from '../types/portfolio.ts';
 
 export const DEFAULT_PROFILE: ProfileData = {
   name: 'I NYOMAN PARTA YASA',
@@ -28,6 +29,8 @@ export const DEFAULT_PROFILE: ProfileData = {
   bioQuoteId:
     'DARI UJI LAPANGAN PETERNAKAN DI BALI HINGGA MERAIH MEDALI EMAS INTERNASIONAL DI MALAYSIA.',
   photoUrl: '/assets/aistudio/image_0d43232e.png',
+  cvPdfUrl: '',
+  cvUpdatedAt: '',
 };
 
 export const PROJECTS: ProjectItem[] = [
@@ -158,7 +161,21 @@ export const PRESS_NEWS: PressItem[] = [
 
 export const DEFAULT_GALLERY: GalleryItem[] = [
   {
+    id: 'aladin-rabies-video-demo',
+    mediaType: 'video',
+    titleEn: 'VIDEO PROTOTYPE REEL — ALADIN RABIES & FIELD TESTING',
+    titleId: 'VIDEO DOKUMENTASI RISET — UJI PROTOTIPE ALADIN RABIES',
+    captionEn:
+      'Hardware demonstration video showing the portable Arduino Nano prototype, LCD readout, sensor assembly, and cattle livestock field trial documentation.',
+    captionId:
+      'Video dokumentasi demonstrasi perangkat keras portabel, pembacaan layar LCD, perakitan sensor, dan proses uji lapangan riset.',
+    date: 'ARSIP VIDEO RISET',
+    imageUrl: '/assets/aistudio/IMG_1944_cover.jpg',
+    videoUrl: '/assets/aistudio/IMG_1944_6b470ebe.mp4',
+  },
+  {
     id: 'puspresnas-yic-2023',
+    mediaType: 'image',
     titleEn: 'PUSPRESNAS OFFICIAL — GOLD MEDAL YIC MALAYSIA 2023',
     titleId: 'INFOGRAFIS PUSPRESNAS — MEDALI EMAS YIC MALAYSIA 2023',
     captionEn:
@@ -169,7 +186,32 @@ export const DEFAULT_GALLERY: GalleryItem[] = [
     imageUrl: '/assets/aistudio/image_539af78e.png',
   },
   {
+    id: 'puspresnas-patik-poster',
+    mediaType: 'image',
+    titleEn: 'PUSPRESNAS POSTER — PATIK TEAM GOLD MEDAL YIC 2023',
+    titleId: 'INFOGRAFIS PUSPRESNAS — SELAMAT TIM PATIK (GOLD MEDAL YIC 2023)',
+    captionEn:
+      'Official Puspresnas (PrestaShare) congratulatory infographic honoring PATIK Team (I Nyoman Parta Yasa & Ni Wayan Sriyanti, SMA Negeri Bali Mandara) for winning 2nd Runner Up & Gold Medal Award at Young Inventors Challenge with "PrediC".',
+    captionId:
+      'Infografis resmi Pusat Prestasi Nasional (PrestaShare) ucapan selamat atas raihan 2nd Runner Up & Gold Medal Award Young Inventors Challenge oleh Tim PATIK (I Nyoman Parta Yasa & Ni Wayan Sriyanti, SMA Negeri Bali Mandara) lewat karya "PrediC".',
+    date: 'NOV 2023 · YIC MALAYSIA',
+    imageUrl: '/assets/aistudio/image_e0763458.png',
+  },
+  {
+    id: 'puspresnas-yic-dokumentasi',
+    mediaType: 'image',
+    titleEn: 'PUSPRESNAS DOCUMENTATION — YIC JUDGING & COACHING',
+    titleId: 'INFOGRAFIS DOKUMENTASI PUSPRESNAS — PEMBINAAN & PENJURIAN YIC',
+    captionEn:
+      'Official Puspresnas PrestaShare documentation collage capturing Indonesia delegation coaching, PrediC prototype schematic slide (LDR, MQ-137, Arduino Nano, LCD), and live online judging session by PATIK Team.',
+    captionId:
+      'Kolase dokumentasi resmi Puspresnas PrestaShare menampilkan pembinaan delegasi Indonesia, slide cara kerja prototipe PrediC (LDR, MQ-137, Arduino Nano, LCD), serta sesi presentasi dan penjurian Tim PATIK.',
+    date: 'NOV 2023 · DOKUMENTASI YIC',
+    imageUrl: '/assets/aistudio/image_2319718d.png',
+  },
+  {
     id: 'portrait-formal',
+    mediaType: 'image',
     titleEn: 'RESEARCHER STUDIO PORTRAIT',
     titleId: 'FOTO PROFIL PENELITI — I NYOMAN PARTA YASA',
     captionEn:
@@ -255,6 +297,15 @@ export const EXPERIENCES: ExperienceItem[] = [
     ],
   },
 ];
+
+export const DEFAULT_PORTFOLIO_DATA: PortfolioPayload = {
+  profile: DEFAULT_PROFILE,
+  projects: PROJECTS,
+  gallery: DEFAULT_GALLERY,
+  press: PRESS_NEWS,
+  skills: SKILL_GROUPS,
+  experiences: EXPERIENCES,
+};
 
 export const SHORTCUTS_LIST = [
   { key: '1 - 6', descEn: 'SWITCH ACTIVE TERMINAL MODULE', descId: 'PILIH MODUL TERMINAL AKTIF' },
