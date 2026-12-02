@@ -432,10 +432,7 @@ interface ConfigViewProps {
   onContrastChange: (v: number) => void;
   lang: Language;
   onLangChange: (l: Language) => void;
-  profile: ProfileData;
-  onProfileChange: (p: ProfileData) => void;
-  onResetProfile: () => void;
-  onOpenAdmin?: () => void;
+  onResetDisplay: () => void;
 }
 
 export const ConfigView: React.FC<ConfigViewProps> = ({
@@ -453,10 +450,7 @@ export const ConfigView: React.FC<ConfigViewProps> = ({
   onContrastChange,
   lang,
   onLangChange,
-  profile,
-  onProfileChange,
-  onResetProfile,
-  onOpenAdmin,
+  onResetDisplay,
 }) => {
   const themes: { id: CrtTheme; label: string }[] = [
     { id: 'amber', label: 'AMBER' },
@@ -471,15 +465,22 @@ export const ConfigView: React.FC<ConfigViewProps> = ({
     { id: 'high', label: '102x52' },
   ];
 
+  const portraitModes: { id: PortraitMode; label: string }[] = [
+    { id: 'binary', label: 'BINARY' },
+    { id: 'ascii', label: 'ASCII' },
+    { id: 'hybrid', label: 'HYBRID' },
+    { id: 'split', label: 'SPLIT' },
+  ];
+
   return (
     <div className="flex flex-col h-full justify-between gap-3">
       <div className="flex items-center justify-between text-[11px] tracking-widest text-[var(--crt-dim)] border-b border-dotted border-[var(--crt-muted)] pb-2">
         <span>
-          {lang === 'id' ? 'KONFIGURASI CRT & IDENTITAS' : 'CRT DISPLAY & IDENTITY STUDIO'}
+          {lang === 'id' ? 'KONFIGURASI TAMPILAN CRT' : 'CRT DISPLAY PREFERENCES'}
         </span>
         <button
           type="button"
-          onClick={onResetProfile}
+          onClick={onResetDisplay}
           className="inline-flex items-center gap-1 px-2 py-0.5 border border-[var(--crt-muted)] text-[var(--crt-dim)] hover:text-[var(--crt-primary)] hover:border-[var(--crt-primary)] cursor-pointer"
         >
           <RotateCcw className="w-3 h-3" />
@@ -609,65 +610,34 @@ export const ConfigView: React.FC<ConfigViewProps> = ({
           </label>
         </div>
 
-        {/* Live Profile Identity Editor */}
-        <div className="space-y-2 border-t border-dotted border-[var(--crt-muted)] pt-2.5">
+        {/* Portrait Renderer Mode */}
+        <div className="space-y-1.5 border-t border-dotted border-[var(--crt-muted)] pt-2.5">
           <div className="text-[11px] text-[var(--crt-dim)]">
-            {lang === 'id'
-              ? 'EDIT IDENTITAS PORTOFOLIO (LANGSUNG TERUPDATE)'
-              : 'EDIT PORTFOLIO IDENTITY (LIVE UPDATE)'}
+            {lang === 'id' ? 'MODE RENDER POTRET [B]' : 'PORTRAIT RENDER MODE [B]'}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input
-              type="text"
-              value={profile.handle}
-              onChange={(e) => onProfileChange({ ...profile, handle: e.target.value })}
-              placeholder="HEADER HANDLE"
-              className="bg-[var(--crt-bg)] border border-[var(--crt-muted)] px-2.5 py-1.5 text-xs text-[var(--crt-primary)] focus:outline-none focus:border-[var(--crt-primary)]"
-            />
-            <input
-              type="text"
-              value={profile.domain}
-              onChange={(e) => onProfileChange({ ...profile, domain: e.target.value })}
-              placeholder="DOMAIN"
-              className="bg-[var(--crt-bg)] border border-[var(--crt-muted)] px-2.5 py-1.5 text-xs text-[var(--crt-primary)] focus:outline-none focus:border-[var(--crt-primary)]"
-            />
-            <input
-              type="text"
-              value={profile.email}
-              onChange={(e) => onProfileChange({ ...profile, email: e.target.value })}
-              placeholder="EMAIL"
-              className="bg-[var(--crt-bg)] border border-[var(--crt-muted)] px-2.5 py-1.5 text-xs text-[var(--crt-primary)] focus:outline-none focus:border-[var(--crt-primary)]"
-            />
-            <input
-              type="text"
-              value={profile.github}
-              onChange={(e) => onProfileChange({ ...profile, github: e.target.value })}
-              placeholder="GITHUB"
-              className="bg-[var(--crt-bg)] border border-[var(--crt-muted)] px-2.5 py-1.5 text-xs text-[var(--crt-primary)] focus:outline-none focus:border-[var(--crt-primary)]"
-            />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[var(--crt-dim)] pt-1">
-            <div>
-              MODE: {portraitMode.toUpperCase()}
+          <div className="flex flex-wrap gap-1.5">
+            {portraitModes.map((m) => (
               <button
+                key={m.id}
                 type="button"
-                onClick={() => onPortraitModeChange('binary')}
-                className="ml-2 underline hover:text-[var(--crt-primary)] cursor-pointer"
+                onClick={() => onPortraitModeChange(m.id)}
+                className={`px-2.5 py-1 border text-[11px] cursor-pointer ${
+                  portraitMode === m.id
+                    ? 'bg-[var(--crt-primary)] text-[var(--crt-invert-text)] border-[var(--crt-primary)] font-bold'
+                    : 'border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)]'
+                }`}
               >
-                {lang === 'id' ? 'KEMBALI KE BINER' : 'SWITCH TO BINARY'}
+                {m.label}
               </button>
-            </div>
-            {onOpenAdmin && (
-              <button
-                type="button"
-                onClick={onOpenAdmin}
-                className="px-2.5 py-1 border border-[var(--crt-primary)] text-[var(--crt-primary)] hover:bg-[var(--crt-primary)] hover:text-[var(--crt-invert-text)] font-bold cursor-pointer"
-              >
-                {lang === 'id' ? 'BUKA DASHBOARD /ADMIN →' : 'OPEN /ADMIN DASHBOARD →'}
-              </button>
-            )}
+            ))}
           </div>
         </div>
+      </div>
+
+      <div className="text-[11px] text-[var(--crt-dim)] border-t border-dotted border-[var(--crt-muted)] pt-2">
+        {lang === 'id'
+          ? 'PENGATURAN TAMPILAN INI BERSIFAT LOKAL UNTUK SESI KUNJUNGAN ANDA.'
+          : 'DISPLAY SETTINGS APPLY LOCALLY TO YOUR CURRENT VIEWING SESSION.'}
       </div>
     </div>
   );
@@ -716,7 +686,7 @@ export const ShortcutsOverlay: React.FC<{
           {lang === 'id' ? 'CONTOH PERINTAH DI BARIS "YOU >":' : 'CLI COMMANDS AT "YOU >" PROMPT:'}
         </div>
         <div className="text-[var(--crt-dim)] leading-relaxed">
-          whoami · binary · ascii · split · yic · nasfia · opsi · hemoscan · web · aidiagno · voltara · almos · mk · mlb · galeri · berita · projects · skills · awards · contact · admin · theme amber | green | cyan | mono · lang id | en · clear
+          whoami · binary · ascii · split · yic · nasfia · opsi · hemoscan · web · aidiagno · voltara · almos · mk · mlb · galeri · berita · projects · skills · awards · contact · theme amber | green | cyan | mono · lang id | en · clear
         </div>
       </div>
     </div>

@@ -21,7 +21,6 @@ import {
   PortfolioPayload,
   PortfolioSection,
   PortraitMode,
-  ProfileData,
   ProjectItem,
 } from './types/portfolio';
 
@@ -113,9 +112,6 @@ export default function App() {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const profile = portfolio.profile;
-  const setProfile = useCallback((nextProfile: ProfileData) => {
-    setPortfolio((prev) => ({ ...prev, profile: nextProfile }));
-  }, []);
 
   const navigateTo = useCallback((path: '/' | '/admin') => {
     if (window.location.pathname !== path) {
@@ -345,9 +341,9 @@ export default function App() {
         setCliFeedback('LOADED INTERNATIONAL & NATIONAL AWARDS + RESUME.');
         return;
       }
-      if (head === 'config' || head === 'edit' || head === 'settings' || head === '6') {
+      if (head === 'config' || head === 'settings' || head === '6') {
         setSection('config');
-        setCliFeedback('OPENED CRT DISPLAY & IDENTITY STUDIO.');
+        setCliFeedback('OPENED CRT DISPLAY PREFERENCES.');
         return;
       }
       if (head === 'contact' || head === 'mail' || head === 'hire') {
@@ -669,10 +665,14 @@ export default function App() {
                     onContrastChange={setContrast}
                     lang={lang}
                     onLangChange={setLang}
-                    profile={profile}
-                    onProfileChange={setProfile}
-                    onResetProfile={() => setProfile(DEFAULT_PORTFOLIO_DATA.profile)}
-                    onOpenAdmin={() => navigateTo('/admin')}
+                    onResetDisplay={() => {
+                      setTheme('amber');
+                      setPortraitMode('binary');
+                      setDensity('standard');
+                      setScanlines(true);
+                      setShimmer(true);
+                      setContrast(1.25);
+                    }}
                   />
                 )}
               </div>
