@@ -49,10 +49,10 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
     : undefined;
 
   return (
-    <div className="flex flex-col h-full gap-3">
+    <div className="flex flex-col h-full min-w-0 gap-3">
       {/* Top Sub-tabs: Research vs Full-Stack Web */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] tracking-widest border-b border-dotted border-[var(--crt-muted)] pb-2">
-        <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] tracking-wider sm:tracking-widest border-b border-dotted border-[var(--crt-muted)] pb-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => {
@@ -97,14 +97,14 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
       </div>
 
       {!activeProject ? (
-        <div className="flex items-center justify-center flex-1 border border-[var(--crt-muted)] p-6 text-xs text-[var(--crt-dim)]">
+        <div className="flex items-center justify-center flex-1 border border-[var(--crt-muted)] p-6 text-xs text-[var(--crt-dim)] text-center">
           {lang === 'id' ? 'BELUM ADA PROYEK PADA KATEGORI INI.' : 'NO PROJECTS IN THIS CATEGORY YET.'}
         </div>
       ) : (
         <>
           {/* Horizontal selector row */}
           <div
-            className={`grid grid-cols-2 gap-1.5 ${
+            className={`grid grid-cols-2 gap-1.5 min-w-0 ${
               visibleProjects.length >= 5 ? 'sm:grid-cols-3 lg:grid-cols-5' : 'sm:grid-cols-4'
             }`}
           >
@@ -115,52 +115,54 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
                   key={proj.id}
                   type="button"
                   onClick={() => onSelectIndex(idx)}
-                  className={`text-left px-2.5 py-2 border transition-colors cursor-pointer ${
+                  className={`min-w-0 text-left px-2.5 py-2 border transition-colors cursor-pointer flex flex-col justify-between ${
                     active
                       ? 'bg-[var(--crt-primary)] text-[var(--crt-invert-text)] border-[var(--crt-primary)] font-bold'
                       : 'border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)]'
                   }`}
                 >
-                  <div className="text-[10px] opacity-80">
+                  <div className="text-[10px] opacity-80 whitespace-nowrap">
                     {proj.index} · {proj.year}
                   </div>
-                  <div className="text-xs truncate mt-0.5">{proj.title}</div>
+                  <div className="text-[11px] sm:text-xs leading-tight line-clamp-2 break-words mt-0.5">
+                    {proj.title}
+                  </div>
                 </button>
               );
             })}
           </div>
 
           {/* Active Project Architecture & Case Study */}
-          <div className="flex-1 flex flex-col justify-between gap-2.5 border border-[var(--crt-muted)] p-3.5 bg-[var(--crt-surface)]/45 overflow-y-auto crt-scroll">
-            <div className="space-y-2.5">
+          <div className="flex-1 min-w-0 flex flex-col justify-between gap-2.5 border border-[var(--crt-muted)] p-3 sm:p-3.5 bg-[var(--crt-surface)]/45 overflow-y-auto crt-scroll">
+            <div className="space-y-2.5 min-w-0">
               {awardText && (
-                <div className="bg-[var(--crt-primary)] text-[var(--crt-invert-text)] px-2.5 py-1 text-[11px] font-bold tracking-wider">
+                <div className="bg-[var(--crt-primary)] text-[var(--crt-invert-text)] px-2.5 py-1 text-[11px] font-bold tracking-wider break-words leading-snug">
                   ★ {awardText}
                 </div>
               )}
 
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-sm sm:text-base font-bold tracking-wide text-[var(--crt-bright)] crt-text-glow">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
+                <h2 className="text-sm sm:text-base font-bold tracking-wide text-[var(--crt-bright)] crt-text-glow break-words min-w-0">
                   {activeProject.index}. {activeProject.title}
                 </h2>
-                <span className="text-[11px] text-[var(--crt-dim)]">
+                <span className="text-[11px] text-[var(--crt-dim)] break-words">
                   {activeProject.category} · {activeProject.role}
                 </span>
               </div>
 
-              <p className="text-xs leading-relaxed text-[var(--crt-primary)]">
+              <p className="text-xs leading-relaxed text-[var(--crt-primary)] break-words">
                 {lang === 'id' ? activeProject.summaryId : activeProject.summaryEn}
               </p>
 
               {/* Full-Stack Engineering Dossier (Backend, DB, Cache, Logic, Security) */}
               {activeProject.engineeringSpec && (
-                <div className="border border-[var(--crt-muted)] bg-[var(--crt-bg)]/85 p-2.5 space-y-1.5 text-[11px]">
-                  <div className="text-[10px] font-bold tracking-widest text-[var(--crt-bright)] border-b border-dotted border-[var(--crt-muted)] pb-1">
+                <div className="border border-[var(--crt-muted)] bg-[var(--crt-bg)]/85 p-2.5 space-y-1.5 text-[11px] min-w-0">
+                  <div className="text-[10px] font-bold tracking-widest text-[var(--crt-bright)] border-b border-dotted border-[var(--crt-muted)] pb-1 break-words">
                     {lang === 'id'
                       ? 'SPESIFIKASI TEKNIS: BACKEND, DATABASE, CACHE, LOGIC & SECURITY'
                       : 'SYSTEM SPEC: BACKEND, DATABASE, CACHE, LOGIC & SECURITY'}
                   </div>
-                  <div className="grid grid-cols-1 gap-1 leading-snug">
+                  <div className="grid grid-cols-1 gap-1.5 leading-snug break-words">
                     <div>
                       <span className="font-bold text-[var(--crt-bright)]">[BACKEND] </span>
                       <span className="text-[var(--crt-primary)]">{activeProject.engineeringSpec.backend}</span>
@@ -186,7 +188,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
               )}
 
               {/* ASCII System Diagram */}
-              <div className="border border-dashed border-[var(--crt-muted)] bg-[var(--crt-bg)]/90 p-2.5 overflow-x-auto">
+              <div className="max-w-full border border-dashed border-[var(--crt-muted)] bg-[var(--crt-bg)]/90 p-2.5 overflow-x-auto crt-scroll">
                 <div className="text-[10px] text-[var(--crt-dim)] mb-1 tracking-widest">
                   {activeProject.projectType === 'fullstack'
                     ? 'FULL-STACK DATA & SECURITY FLOW'
@@ -198,8 +200,8 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
               </div>
             </div>
 
-            <div className="space-y-2 pt-2 border-t border-dotted border-[var(--crt-muted)]">
-              <div className="text-[11px] font-semibold tracking-wider text-[var(--crt-bright)]">
+            <div className="space-y-2 pt-2 border-t border-dotted border-[var(--crt-muted)] min-w-0">
+              <div className="text-[11px] font-semibold tracking-wider text-[var(--crt-bright)] break-words">
                 {lang === 'id' ? 'HASIL & VALIDASI:' : 'VALIDATION:'}{' '}
                 <span className="font-normal text-[var(--crt-primary)]">
                   {lang === 'id' ? activeProject.impactId : activeProject.impactEn}
@@ -207,10 +209,10 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <div className="text-[var(--crt-dim)]">
+                <div className="text-[var(--crt-dim)] min-w-0 break-words">
                   STACK: {activeProject.stack.join(' · ')}
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   {activeProject.pdfUrl && (
                     <button
                       type="button"
@@ -237,7 +239,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
                       href={activeProject.repoUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] underline underline-offset-4"
+                      className="inline-flex items-center gap-1 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] underline underline-offset-4 whitespace-nowrap"
                     >
                       <span>SOURCE</span>
                       <ArrowUpRight className="w-3 h-3" />
@@ -280,35 +282,37 @@ export const SkillsView: React.FC<{ lang: Language; skillGroups: SkillGroup[] }>
   };
 
   return (
-    <div className="flex flex-col h-full justify-between gap-3">
-      <div className="flex items-center justify-between text-[11px] tracking-widest text-[var(--crt-dim)] border-b border-dotted border-[var(--crt-muted)] pb-2">
+    <div className="flex flex-col h-full min-w-0 justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] tracking-widest text-[var(--crt-dim)] border-b border-dotted border-[var(--crt-muted)] pb-2">
         <span>
           {lang === 'id' ? 'MATRIKS KAPABILITAS TEKNIS' : 'TECHNICAL CAPABILITY MATRIX'}
         </span>
-        <span>SCALE 01-10</span>
+        <span className="shrink-0">SCALE 01-10</span>
       </div>
 
       <div className="flex-1 space-y-3.5 overflow-y-auto crt-scroll pr-1">
         {skillGroups.map((grp) => (
-          <div key={grp.group} className="space-y-1.5">
-            <div className="text-xs font-bold tracking-wider text-[var(--crt-bright)] crt-text-glow">
+          <div key={grp.group} className="space-y-1.5 min-w-0">
+            <div className="text-xs font-bold tracking-wider text-[var(--crt-bright)] crt-text-glow break-words">
               {grp.group}
             </div>
             <div className="space-y-1 border-t border-dotted border-[var(--crt-muted)] pt-1.5">
               {grp.items.map((skill) => (
                 <div
                   key={skill.name}
-                  className="grid grid-cols-12 items-center gap-2 text-xs py-0.5"
+                  className="flex flex-col gap-0.5 py-1.5 sm:py-0.5 sm:grid sm:grid-cols-12 sm:items-center sm:gap-2 text-xs border-b border-dotted border-[var(--crt-muted)]/30 sm:border-b-0 last:border-b-0"
                 >
-                  <span className="col-span-5 sm:col-span-6 truncate text-[var(--crt-primary)]">
+                  <span className="sm:col-span-6 break-words sm:truncate text-[var(--crt-primary)] leading-snug">
                     {skill.name}
                   </span>
-                  <span className="col-span-5 sm:col-span-4 text-[var(--crt-bright)] tracking-tighter text-[11px]">
-                    {renderAsciiBar(skill.level)}
-                  </span>
-                  <span className="col-span-2 text-right text-[11px] text-[var(--crt-dim)]">
-                    {skill.years}
-                  </span>
+                  <div className="flex items-center justify-between gap-2 sm:contents">
+                    <span className="sm:col-span-4 text-[var(--crt-bright)] tracking-tighter text-[11px] whitespace-nowrap">
+                      {renderAsciiBar(skill.level)}
+                    </span>
+                    <span className="sm:col-span-2 sm:text-right text-[11px] text-[var(--crt-dim)] whitespace-nowrap shrink-0">
+                      {skill.years}
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -316,7 +320,7 @@ export const SkillsView: React.FC<{ lang: Language; skillGroups: SkillGroup[] }>
         ))}
       </div>
 
-      <div className="text-[11px] text-[var(--crt-dim)] border-t border-dotted border-[var(--crt-muted)] pt-2">
+      <div className="text-[11px] text-[var(--crt-dim)] border-t border-dotted border-[var(--crt-muted)] pt-2 break-words">
         {lang === 'id'
           ? 'FOKUS UTAMA: ARSITEKTUR PRODUKSI YANG RINGKAS, AMAN, DAN MUDAH DIPELIHARA.'
           : 'CORE PRINCIPLE: SIMPLE, OBSERVABLE ARCHITECTURE BUILT FOR LONG-TERM PRODUCTION.'}
@@ -359,10 +363,10 @@ export const ExperienceView: React.FC<{
   };
 
   return (
-    <div className="flex flex-col h-full justify-between gap-3">
+    <div className="flex flex-col h-full min-w-0 justify-between gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] tracking-widest text-[var(--crt-dim)] border-b border-dotted border-[var(--crt-muted)] pb-2">
         <span>{lang === 'id' ? 'PRESTASI NASIONAL & RIWAYAT' : 'NATIONAL AWARDS & EXPERIENCE'}</span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {profile.cvPdfUrl && onOpenCvPdf && (
             <button
               type="button"
@@ -388,20 +392,20 @@ export const ExperienceView: React.FC<{
         {experiences.map((exp, idx) => (
           <div
             key={`${exp.company}-${exp.period}-${idx}`}
-            className="border border-[var(--crt-muted)]/80 p-3 bg-[var(--crt-surface)]/35 space-y-1.5"
+            className="border border-[var(--crt-muted)]/80 p-3 bg-[var(--crt-surface)]/35 space-y-1.5 min-w-0"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="text-xs font-bold text-[var(--crt-bright)] crt-text-glow">
+              <span className="text-xs font-bold text-[var(--crt-bright)] crt-text-glow break-words">
                 {exp.role}
               </span>
-              <span className="text-[11px] text-[var(--crt-dim)]">{exp.period}</span>
+              <span className="text-[11px] text-[var(--crt-dim)] shrink-0">{exp.period}</span>
             </div>
-            <div className="text-[11px] text-[var(--crt-dim)]">
+            <div className="text-[11px] text-[var(--crt-dim)] break-words">
               {exp.company} · {exp.location}
             </div>
             <ul className="space-y-1 pt-1 text-xs text-[var(--crt-primary)]">
               {(lang === 'id' ? exp.highlightsId : exp.highlightsEn).map((item, idx) => (
-                <li key={idx} className="leading-relaxed">
+                <li key={idx} className="leading-relaxed break-words">
                   · {item}
                 </li>
               ))}
@@ -473,15 +477,15 @@ export const ConfigView: React.FC<ConfigViewProps> = ({
   ];
 
   return (
-    <div className="flex flex-col h-full justify-between gap-3">
-      <div className="flex items-center justify-between text-[11px] tracking-widest text-[var(--crt-dim)] border-b border-dotted border-[var(--crt-muted)] pb-2">
+    <div className="flex flex-col h-full min-w-0 justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] tracking-widest text-[var(--crt-dim)] border-b border-dotted border-[var(--crt-muted)] pb-2">
         <span>
           {lang === 'id' ? 'KONFIGURASI TAMPILAN CRT' : 'CRT DISPLAY PREFERENCES'}
         </span>
         <button
           type="button"
           onClick={onResetDisplay}
-          className="inline-flex items-center gap-1 px-2 py-0.5 border border-[var(--crt-muted)] text-[var(--crt-dim)] hover:text-[var(--crt-primary)] hover:border-[var(--crt-primary)] cursor-pointer"
+          className="inline-flex items-center gap-1 px-2 py-0.5 border border-[var(--crt-muted)] text-[var(--crt-dim)] hover:text-[var(--crt-primary)] hover:border-[var(--crt-primary)] cursor-pointer shrink-0"
         >
           <RotateCcw className="w-3 h-3" />
           <span>RESET</span>
@@ -651,54 +655,61 @@ export const ShortcutsOverlay: React.FC<{
   lang: Language;
   onClose: () => void;
 }> = ({ lang, onClose }) => (
-  <div className="absolute inset-0 z-30 bg-[var(--crt-bg)]/95 p-5 sm:p-8 flex flex-col justify-between">
-    <div className="space-y-4">
-      <div className="flex items-center justify-between border-b border-[var(--crt-primary)] pb-2">
-        <span className="text-sm font-bold tracking-widest text-[var(--crt-bright)] crt-text-glow">
+  <div
+    className="fixed inset-0 z-50 bg-black/85 backdrop-blur-[2px] p-2 sm:p-6 flex items-center justify-center"
+    onClick={(e) => {
+      if (e.target === e.currentTarget) onClose();
+    }}
+  >
+    <div className="w-full max-w-3xl max-h-[90dvh] bg-[var(--crt-bg)] border border-[var(--crt-primary)] crt-box-glow p-4 sm:p-6 flex flex-col gap-3 overflow-hidden">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--crt-primary)] pb-2 shrink-0">
+        <span className="text-xs sm:text-sm font-bold tracking-widest text-[var(--crt-bright)] crt-text-glow min-w-0 break-words">
           {lang === 'id' ? 'PINTASAN KEYBOARD & PERINTAH CLI' : 'KEYBOARD SHORTCUTS & CLI COMMANDS'}
         </span>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close shortcuts"
-          className="p-1 border border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)] cursor-pointer"
+          className="p-1 border border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)] cursor-pointer shrink-0"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
-        {SHORTCUTS_LIST.map((item) => (
-          <div
-            key={item.key}
-            className="flex items-center justify-between border-b border-dotted border-[var(--crt-muted)] py-1.5"
-          >
-            <span className="font-bold text-[var(--crt-bright)]">[{item.key}]</span>
-            <span className="text-[var(--crt-primary)] text-right">
-              {lang === 'id' ? item.descId : item.descEn}
-            </span>
+      <div className="flex-1 min-h-0 overflow-y-auto crt-scroll space-y-4 pr-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
+          {SHORTCUTS_LIST.map((item) => (
+            <div
+              key={item.key}
+              className="flex items-baseline justify-between gap-3 border-b border-dotted border-[var(--crt-muted)] py-1.5"
+            >
+              <span className="font-bold text-[var(--crt-bright)] shrink-0">[{item.key}]</span>
+              <span className="text-[var(--crt-primary)] text-right break-words min-w-0">
+                {lang === 'id' ? item.descId : item.descEn}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className="border border-dashed border-[var(--crt-muted)] p-3 text-xs space-y-1">
+          <div className="text-[var(--crt-bright)] font-bold">
+            {lang === 'id' ? 'CONTOH PERINTAH DI BARIS "YOU >":' : 'CLI COMMANDS AT "YOU >" PROMPT:'}
           </div>
-        ))}
-      </div>
-
-      <div className="border border-dashed border-[var(--crt-muted)] p-3 text-xs space-y-1">
-        <div className="text-[var(--crt-bright)] font-bold">
-          {lang === 'id' ? 'CONTOH PERINTAH DI BARIS "YOU >":' : 'CLI COMMANDS AT "YOU >" PROMPT:'}
-        </div>
-        <div className="text-[var(--crt-dim)] leading-relaxed">
-          whoami · binary · ascii · split · yic · nasfia · opsi · hemoscan · web · aidiagno · voltara · almos · mk · mlb · galeri · berita · projects · skills · awards · contact · theme amber | green | cyan | mono · lang id | en · clear
+          <div className="text-[var(--crt-dim)] leading-relaxed break-words">
+            whoami · binary · ascii · split · yic · nasfia · opsi · hemoscan · web · aidiagno · voltara · almos · mk · mlb · galeri · berita · projects · skills · awards · contact · theme amber | green | cyan | mono · lang id | en · clear
+          </div>
         </div>
       </div>
-    </div>
 
-    <div className="flex justify-end">
-      <button
-        type="button"
-        onClick={onClose}
-        className="px-4 py-1.5 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] text-xs font-bold cursor-pointer"
-      >
-        {lang === 'id' ? 'TUTUP [ESC]' : 'CLOSE [ESC]'}
-      </button>
+      <div className="flex justify-end shrink-0 pt-1">
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-4 py-1.5 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] text-xs font-bold cursor-pointer"
+        >
+          {lang === 'id' ? 'TUTUP [ESC]' : 'CLOSE [ESC]'}
+        </button>
+      </div>
     </div>
   </div>
 );
@@ -731,127 +742,134 @@ export const ContactOverlay: React.FC<{
   };
 
   return (
-    <div className="absolute inset-0 z-30 bg-[var(--crt-bg)]/95 p-5 sm:p-8 flex flex-col justify-between overflow-y-auto crt-scroll">
-      <div className="space-y-4 max-w-2xl w-full mx-auto">
-        <div className="flex items-center justify-between border-b border-[var(--crt-primary)] pb-2">
-          <span className="text-sm font-bold tracking-widest text-[var(--crt-bright)] crt-text-glow">
+    <div
+      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-[2px] p-2 sm:p-6 flex items-center justify-center"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-2xl max-h-[90dvh] bg-[var(--crt-bg)] border border-[var(--crt-primary)] crt-box-glow p-4 sm:p-6 flex flex-col gap-3 overflow-hidden">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--crt-primary)] pb-2 shrink-0">
+          <span className="text-xs sm:text-sm font-bold tracking-widest text-[var(--crt-bright)] crt-text-glow min-w-0 break-words">
             {lang === 'id' ? 'KIRIM PESAN & SALURAN KONTAK' : 'TRANSMIT MESSAGE & DIRECT CHANNELS'}
           </span>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close contact"
-            className="p-1 border border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)] cursor-pointer"
+            className="p-1 border border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)] cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs border border-[var(--crt-muted)] p-3 bg-[var(--crt-surface)]/40">
-          <div className="space-y-1 min-w-0">
-            <div>EMAIL: {profile.email}</div>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[var(--crt-dim)]">
-              <a
-                href={profile.github.startsWith('http') ? profile.github : `https://${profile.github}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 hover:text-[var(--crt-bright)] underline underline-offset-4"
-              >
-                <span>GITHUB</span>
-                <ArrowUpRight className="w-3 h-3" />
-              </a>
-              <span>·</span>
-              <a
-                href={profile.linkedin.startsWith('http') ? profile.linkedin : `https://${profile.linkedin}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 hover:text-[var(--crt-bright)] underline underline-offset-4"
-              >
-                <span>LINKEDIN</span>
-                <ArrowUpRight className="w-3 h-3" />
-              </a>
+        <div className="flex-1 min-h-0 overflow-y-auto crt-scroll space-y-4 pr-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs border border-[var(--crt-muted)] p-3 bg-[var(--crt-surface)]/40">
+            <div className="space-y-1 min-w-0">
+              <div className="break-all">EMAIL: {profile.email}</div>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[var(--crt-dim)]">
+                <a
+                  href={profile.github.startsWith('http') ? profile.github : `https://${profile.github}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-[var(--crt-bright)] underline underline-offset-4"
+                >
+                  <span>GITHUB</span>
+                  <ArrowUpRight className="w-3 h-3" />
+                </a>
+                <span>·</span>
+                <a
+                  href={profile.linkedin.startsWith('http') ? profile.linkedin : `https://${profile.linkedin}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-[var(--crt-bright)] underline underline-offset-4"
+                >
+                  <span>LINKEDIN</span>
+                  <ArrowUpRight className="w-3 h-3" />
+                </a>
+              </div>
             </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleCopyEmail}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-[var(--crt-primary)] text-[var(--crt-primary)] hover:bg-[var(--crt-primary)] hover:text-[var(--crt-invert-text)] cursor-pointer"
-          >
-            {copiedEmail ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copiedEmail ? 'COPIED' : 'COPY EMAIL'}</span>
-          </button>
-        </div>
-
-        {sent ? (
-          <div className="border border-[var(--crt-primary)] bg-[var(--crt-primary)] text-[var(--crt-invert-text)] p-4 space-y-2">
-            <div className="font-bold text-sm">
-              {lang === 'id' ? 'TRANSMISI TERKIRIM.' : 'TRANSMISSION QUEUED.'}
-            </div>
-            <p className="text-xs">
-              {lang === 'id'
-                ? `Terima kasih ${name}. Pesan Anda tercatat untuk ${profile.email}.`
-                : `Thank you, ${name}. Your message is formatted for ${profile.email}.`}
-            </p>
             <button
               type="button"
-              onClick={() => {
-                setSent(false);
-                setMessage('');
-              }}
-              className="px-3 py-1 border border-[var(--crt-invert-text)] text-xs font-bold cursor-pointer"
+              onClick={handleCopyEmail}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-[var(--crt-primary)] text-[var(--crt-primary)] hover:bg-[var(--crt-primary)] hover:text-[var(--crt-invert-text)] cursor-pointer shrink-0"
             >
-              {lang === 'id' ? 'KIRIM PESAN LAIN' : 'NEW MESSAGE'}
+              {copiedEmail ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedEmail ? 'COPIED' : 'COPY EMAIL'}</span>
             </button>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-2.5 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={lang === 'id' ? 'NAMA ANDA' : 'YOUR NAME'}
-                className="bg-[var(--crt-bg)] border border-[var(--crt-muted)] px-3 py-2 text-[var(--crt-primary)] focus:outline-none focus:border-[var(--crt-primary)]"
-              />
-              <input
-                type="email"
-                required
-                value={senderEmail}
-                onChange={(e) => setSenderEmail(e.target.value)}
-                placeholder={lang === 'id' ? 'EMAIL ANDA' : 'YOUR EMAIL'}
-                className="bg-[var(--crt-bg)] border border-[var(--crt-muted)] px-3 py-2 text-[var(--crt-primary)] focus:outline-none focus:border-[var(--crt-primary)]"
-              />
-            </div>
-            <textarea
-              rows={4}
-              required
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder={
-                lang === 'id'
-                  ? 'CERITAKAN PROYEK ATAU KOLABORASI ANDA...'
-                  : 'DESCRIBE YOUR PROJECT, ROLE, OR COLLABORATION...'
-              }
-              className="w-full bg-[var(--crt-bg)] border border-[var(--crt-muted)] px-3 py-2 text-[var(--crt-primary)] focus:outline-none focus:border-[var(--crt-primary)]"
-            />
-            <div className="flex justify-end gap-2">
+
+          {sent ? (
+            <div className="border border-[var(--crt-primary)] bg-[var(--crt-primary)] text-[var(--crt-invert-text)] p-4 space-y-2">
+              <div className="font-bold text-sm">
+                {lang === 'id' ? 'TRANSMISI TERKIRIM.' : 'TRANSMISSION QUEUED.'}
+              </div>
+              <p className="text-xs break-words">
+                {lang === 'id'
+                  ? `Terima kasih ${name}. Pesan Anda tercatat untuk ${profile.email}.`
+                  : `Thank you, ${name}. Your message is formatted for ${profile.email}.`}
+              </p>
               <button
                 type="button"
-                onClick={onClose}
-                className="px-4 py-1.5 border border-[var(--crt-muted)] text-[var(--crt-dim)] hover:text-[var(--crt-primary)] cursor-pointer"
+                onClick={() => {
+                  setSent(false);
+                  setMessage('');
+                }}
+                className="px-3 py-1 border border-[var(--crt-invert-text)] text-xs font-bold cursor-pointer"
               >
-                {lang === 'id' ? 'BATAL' : 'CANCEL'}
-              </button>
-              <button
-                type="submit"
-                className="px-5 py-1.5 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold cursor-pointer"
-              >
-                {lang === 'id' ? 'KIRIM ↵' : 'TRANSMIT ↵'}
+                {lang === 'id' ? 'KIRIM PESAN LAIN' : 'NEW MESSAGE'}
               </button>
             </div>
-          </form>
-        )}
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-2.5 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={lang === 'id' ? 'NAMA ANDA' : 'YOUR NAME'}
+                  className="bg-[var(--crt-bg)] border border-[var(--crt-muted)] px-3 py-2 text-[var(--crt-primary)] focus:outline-none focus:border-[var(--crt-primary)]"
+                />
+                <input
+                  type="email"
+                  required
+                  value={senderEmail}
+                  onChange={(e) => setSenderEmail(e.target.value)}
+                  placeholder={lang === 'id' ? 'EMAIL ANDA' : 'YOUR EMAIL'}
+                  className="bg-[var(--crt-bg)] border border-[var(--crt-muted)] px-3 py-2 text-[var(--crt-primary)] focus:outline-none focus:border-[var(--crt-primary)]"
+                />
+              </div>
+              <textarea
+                rows={4}
+                required
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder={
+                  lang === 'id'
+                    ? 'CERITAKAN PROYEK ATAU KOLABORASI ANDA...'
+                    : 'DESCRIBE YOUR PROJECT, ROLE, OR COLLABORATION...'
+                }
+                className="w-full bg-[var(--crt-bg)] border border-[var(--crt-muted)] px-3 py-2 text-[var(--crt-primary)] focus:outline-none focus:border-[var(--crt-primary)]"
+              />
+              <div className="flex flex-wrap justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-1.5 border border-[var(--crt-muted)] text-[var(--crt-dim)] hover:text-[var(--crt-primary)] cursor-pointer"
+                >
+                  {lang === 'id' ? 'BATAL' : 'CANCEL'}
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-1.5 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold cursor-pointer"
+                >
+                  {lang === 'id' ? 'KIRIM ↵' : 'TRANSMIT ↵'}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -891,10 +909,10 @@ export const GalleryNewsView: React.FC<GalleryNewsViewProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full justify-between gap-3">
+    <div className="flex flex-col h-full min-w-0 justify-between gap-3">
       {/* Header + Sub-tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] tracking-widest border-b border-dotted border-[var(--crt-muted)] pb-2">
-        <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] tracking-wider sm:tracking-widest border-b border-dotted border-[var(--crt-muted)] pb-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => onTabChange('gallery')}
@@ -926,7 +944,7 @@ export const GalleryNewsView: React.FC<GalleryNewsViewProps> = ({
 
       {/* Tab Body */}
       {tab === 'gallery' ? (
-        <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto crt-scroll pr-1">
+        <div className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto crt-scroll pr-1">
           {items.map((item) => {
             const isVideo = item.mediaType === 'video' || Boolean(item.videoUrl && !item.imageUrl);
             return (
@@ -934,7 +952,7 @@ export const GalleryNewsView: React.FC<GalleryNewsViewProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectPhoto(item)}
-                className="group text-left border border-[var(--crt-muted)] hover:border-[var(--crt-primary)] bg-[var(--crt-surface)]/45 p-2.5 flex flex-col justify-between gap-2 transition-colors cursor-pointer"
+                className="group min-w-0 w-full text-left border border-[var(--crt-muted)] hover:border-[var(--crt-primary)] bg-[var(--crt-surface)]/45 p-2.5 flex flex-col justify-between gap-2 transition-colors cursor-pointer"
               >
                 <div className="relative w-full aspect-[4/3] bg-[var(--crt-bg)] border border-[var(--crt-muted)]/60 overflow-hidden flex items-center justify-center">
                   {isVideo && item.videoUrl ? (
@@ -970,7 +988,7 @@ export const GalleryNewsView: React.FC<GalleryNewsViewProps> = ({
                       className="w-full h-full object-contain transition-transform duration-200 group-hover:scale-[1.02]"
                     />
                   )}
-                  <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-[var(--crt-bg)]/90 border border-[var(--crt-primary)] text-[10px] text-[var(--crt-primary)]">
+                  <span className="pointer-events-none absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-[var(--crt-bg)]/90 border border-[var(--crt-primary)] text-[10px] text-[var(--crt-primary)]">
                     {isVideo
                       ? lang === 'id'
                         ? 'PUTAR ▶'
@@ -981,12 +999,12 @@ export const GalleryNewsView: React.FC<GalleryNewsViewProps> = ({
                   </span>
                 </div>
 
-                <div className="space-y-0.5">
-                  <div className="text-[10px] text-[var(--crt-dim)]">{item.date}</div>
-                  <div className="text-xs font-bold text-[var(--crt-bright)] line-clamp-1">
+                <div className="space-y-0.5 min-w-0 w-full">
+                  <div className="text-[10px] text-[var(--crt-dim)] truncate">{item.date}</div>
+                  <div className="text-xs font-bold text-[var(--crt-bright)] line-clamp-2 leading-snug break-words">
                     {lang === 'id' ? item.titleId : item.titleEn}
                   </div>
-                  <p className="text-[11px] text-[var(--crt-primary)]/90 line-clamp-2 leading-snug">
+                  <p className="text-[11px] text-[var(--crt-primary)]/90 line-clamp-2 leading-snug break-words">
                     {lang === 'id' ? item.captionId : item.captionEn}
                   </p>
                 </div>
@@ -995,38 +1013,38 @@ export const GalleryNewsView: React.FC<GalleryNewsViewProps> = ({
           })}
         </div>
       ) : (
-        <div className="flex-1 space-y-3 overflow-y-auto crt-scroll pr-1">
+        <div className="flex-1 min-w-0 space-y-3 overflow-y-auto crt-scroll pr-1">
           {pressItems.map((article) => (
             <div
               key={article.id}
-              className="border border-[var(--crt-muted)] p-3.5 bg-[var(--crt-surface)]/45 space-y-2"
+              className="border border-[var(--crt-muted)] p-3.5 bg-[var(--crt-surface)]/45 space-y-2 min-w-0"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <span className="bg-[var(--crt-primary)] text-[var(--crt-invert-text)] px-2 py-0.5 font-bold">
                   {article.source}
                 </span>
-                <span className="text-[var(--crt-dim)]">
+                <span className="text-[var(--crt-dim)] break-words">
                   {article.badge} · {article.date}
                 </span>
               </div>
 
-              <h3 className="text-xs sm:text-sm font-bold text-[var(--crt-bright)] crt-text-glow leading-snug">
+              <h3 className="text-xs sm:text-sm font-bold text-[var(--crt-bright)] crt-text-glow leading-snug break-words">
                 {lang === 'id' ? article.titleId : article.titleEn}
               </h3>
 
-              <p className="text-xs text-[var(--crt-primary)] leading-relaxed">
+              <p className="text-xs text-[var(--crt-primary)] leading-relaxed break-words">
                 {lang === 'id' ? article.summaryId : article.summaryEn}
               </p>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dotted border-[var(--crt-muted)] text-[11px]">
-                <span className="text-[var(--crt-dim)] truncate max-w-[260px] sm:max-w-[340px]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dotted border-[var(--crt-muted)] text-[11px] min-w-0">
+                <span className="text-[var(--crt-dim)] truncate min-w-0 w-full sm:w-auto sm:max-w-[340px]">
                   {article.url}
                 </span>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => handleCopyUrl(article.id, article.url)}
-                    className="inline-flex items-center gap-1 px-2 py-1 border border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)] cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2 py-1 border border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)] cursor-pointer whitespace-nowrap"
                   >
                     {copiedId === article.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                     <span>{copiedId === article.id ? 'COPIED' : 'COPY URL'}</span>
@@ -1059,63 +1077,70 @@ export const PhotoLightboxOverlay: React.FC<{
   const isVideo = item.mediaType === 'video' || Boolean(item.videoUrl && !item.imageUrl);
 
   return (
-    <div className="absolute inset-0 z-30 bg-[var(--crt-bg)]/98 p-4 sm:p-6 flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--crt-primary)] pb-2">
-        <div className="min-w-0">
-          <div className="text-xs sm:text-sm font-bold tracking-wider text-[var(--crt-bright)] crt-text-glow truncate">
-            {lang === 'id' ? item.titleId : item.titleEn}
+    <div
+      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-[2px] p-2 sm:p-6 flex items-center justify-center"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-4xl max-h-[92dvh] bg-[var(--crt-bg)] border border-[var(--crt-primary)] crt-box-glow p-3 sm:p-6 flex flex-col gap-3 overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--crt-primary)] pb-2 shrink-0">
+          <div className="min-w-0 flex-1">
+            <div className="text-xs sm:text-sm font-bold tracking-wider text-[var(--crt-bright)] crt-text-glow break-words leading-snug">
+              {lang === 'id' ? item.titleId : item.titleEn}
+            </div>
+            <div className="text-[10px] text-[var(--crt-dim)]">{item.date}</div>
           </div>
-          <div className="text-[10px] text-[var(--crt-dim)]">{item.date}</div>
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0 text-[11px]">
+            <button
+              type="button"
+              onClick={() => setCrtTint((v) => !v)}
+              className={`px-2.5 py-1 border cursor-pointer whitespace-nowrap ${
+                crtTint
+                  ? 'bg-[var(--crt-primary)] text-[var(--crt-invert-text)] border-[var(--crt-primary)] font-bold'
+                  : 'border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)]'
+              }`}
+            >
+              {crtTint ? 'CRT FILTER: ON' : isVideo ? 'ORIGINAL VIDEO' : 'ORIGINAL PHOTO'}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-2.5 py-1 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold cursor-pointer whitespace-nowrap"
+            >
+              {lang === 'id' ? 'TUTUP [ESC]' : 'CLOSE [ESC]'}
+            </button>
+          </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0 text-[11px]">
-          <button
-            type="button"
-            onClick={() => setCrtTint((v) => !v)}
-            className={`px-2.5 py-1 border cursor-pointer ${
-              crtTint
-                ? 'bg-[var(--crt-primary)] text-[var(--crt-invert-text)] border-[var(--crt-primary)] font-bold'
-                : 'border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)]'
-            }`}
-          >
-            {crtTint ? 'CRT FILTER: ON' : isVideo ? 'ORIGINAL VIDEO' : 'ORIGINAL PHOTO'}
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-2.5 py-1 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold cursor-pointer"
-          >
-            {lang === 'id' ? 'TUTUP [ESC]' : 'CLOSE [ESC]'}
-          </button>
+
+        <div className="flex-1 min-h-0 border border-[var(--crt-muted)] bg-[#0b0805] p-2 sm:p-3 flex items-center justify-center overflow-auto crt-scroll">
+          {isVideo && item.videoUrl ? (
+            <video
+              src={item.videoUrl}
+              poster={item.imageUrl || undefined}
+              controls
+              autoPlay
+              playsInline
+              className={`max-w-full max-h-[58dvh] sm:max-h-[65dvh] outline-none transition-[filter] duration-200 ${
+                crtTint ? 'grayscale contrast-125 sepia hue-rotate-[-15deg] saturate-200' : ''
+              }`}
+            />
+          ) : (
+            <img
+              src={item.imageUrl}
+              alt={lang === 'id' ? item.titleId : item.titleEn}
+              referrerPolicy="no-referrer"
+              className={`max-w-full max-h-[58dvh] sm:max-h-[65dvh] object-contain transition-[filter] duration-200 ${
+                crtTint ? 'grayscale contrast-125 sepia hue-rotate-[-15deg] saturate-200' : ''
+              }`}
+            />
+          )}
         </div>
-      </div>
 
-      <div className="flex-1 border border-[var(--crt-muted)] bg-[#0b0805] p-3 flex items-center justify-center overflow-auto crt-scroll">
-        {isVideo && item.videoUrl ? (
-          <video
-            src={item.videoUrl}
-            poster={item.imageUrl || undefined}
-            controls
-            autoPlay
-            playsInline
-            className={`max-w-full max-h-full outline-none transition-[filter] duration-200 ${
-              crtTint ? 'grayscale contrast-125 sepia hue-rotate-[-15deg] saturate-200' : ''
-            }`}
-          />
-        ) : (
-          <img
-            src={item.imageUrl}
-            alt={lang === 'id' ? item.titleId : item.titleEn}
-            referrerPolicy="no-referrer"
-            className={`max-w-full max-h-full object-contain transition-[filter] duration-200 ${
-              crtTint ? 'grayscale contrast-125 sepia hue-rotate-[-15deg] saturate-200' : ''
-            }`}
-          />
-        )}
+        <p className="text-xs text-[var(--crt-primary)] leading-relaxed break-words shrink-0 max-h-24 overflow-y-auto crt-scroll">
+          {lang === 'id' ? item.captionId : item.captionEn}
+        </p>
       </div>
-
-      <p className="text-xs text-[var(--crt-primary)] leading-relaxed">
-        {lang === 'id' ? item.captionId : item.captionEn}
-      </p>
     </div>
   );
 };

@@ -78,7 +78,7 @@ service cloud.firestore {
         'name', 'handle', 'domain', 'roleEn', 'roleId', 'location',
         'email', 'github', 'linkedin', 'bannerTitleEn', 'bannerTitleId',
         'bannerBodyEn', 'bannerBodyId', 'bioQuoteEn', 'bioQuoteId',
-        'photoUrl', 'cvPdfUrl', 'cvUpdatedAt', 'updatedBy', 'updatedAt'
+        'photoUrl', 'cvPdfUrl', 'cvUpdatedAt', 'syncedBuiltInIds', 'updatedBy', 'updatedAt'
       ]) &&
       isBoundedString(data.name, 1, 120) &&
       isBoundedString(data.handle, 1, 160) &&
@@ -98,6 +98,7 @@ service cloud.firestore {
       isSafeUrlOrEmpty(data.photoUrl) &&
       isSafeUrlOrEmpty(data.cvPdfUrl) &&
       isBoundedString(data.cvUpdatedAt, 0, 60) &&
+      (!('syncedBuiltInIds' in data) || isValidStringList(data.syncedBuiltInIds, 100)) &&
       data.updatedBy == request.auth.uid &&
       data.updatedAt == request.time;
     }
@@ -245,7 +246,7 @@ service cloud.firestore {
           'name', 'handle', 'domain', 'roleEn', 'roleId', 'location',
           'email', 'github', 'linkedin', 'bannerTitleEn', 'bannerTitleId',
           'bannerBodyEn', 'bannerBodyId', 'bioQuoteEn', 'bioQuoteId',
-          'photoUrl', 'cvPdfUrl', 'cvUpdatedAt', 'updatedBy', 'updatedAt'
+          'photoUrl', 'cvPdfUrl', 'cvUpdatedAt', 'syncedBuiltInIds', 'updatedBy', 'updatedAt'
         ]);
       allow delete: if false;
     }

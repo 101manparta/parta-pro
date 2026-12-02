@@ -23,6 +23,7 @@
         "photoUrl": { "type": "string", "maxLength": 600 },
         "cvPdfUrl": { "type": "string", "maxLength": 600 },
         "cvUpdatedAt": { "type": "string", "maxLength": 60 },
+        "syncedBuiltInIds": { "type": "array", "description": "Optional list of built-in gallery/project IDs already synced to Firestore." },
         "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
         "updatedAt": { "type": "string", "format": "date-time" }
       },

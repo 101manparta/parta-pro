@@ -388,10 +388,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
             {statusNotice && (
               <div
-                className={`px-3 py-1.5 rounded text-xs flex items-center gap-1.5 border ${
+                className={`px-3 py-1.5 rounded text-xs flex items-center gap-1.5 border max-w-full break-words ${
                   statusNotice.type === 'success'
                     ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
                     : 'bg-red-500/10 border-red-500/40 text-red-300'
@@ -406,7 +406,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               type="button"
               onClick={() => persistDraft(draft)}
               disabled={saving}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs rounded transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs rounded transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
               <Save className="w-3.5 h-3.5" />
               <span>{saving ? 'MENYIMPAN...' : 'SIMPAN PERUBAHAN'}</span>
@@ -1266,8 +1266,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </div>
 
                         {isVideo && (
-                          <div className="p-2.5 bg-[#14161b] border border-zinc-800 rounded flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="p-2.5 bg-[#14161b] border border-zinc-800 rounded flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
                               <div className="w-14 h-10 rounded border border-zinc-700 bg-black overflow-hidden shrink-0 flex items-center justify-center">
                                 {item.imageUrl ? (
                                   <img
@@ -1498,7 +1498,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {/* ================================================================ */}
           {activeTab === 'skills' && (
             <div className="bg-[#14161b] border border-zinc-800 rounded-lg p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
                 <h2 className="text-sm font-bold text-amber-400">
                   Kelompok Keahlian Teknis ({draft.skills.length})
                 </h2>
@@ -1511,7 +1511,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     };
                     updateDraft((p) => ({ ...p, skills: [...p.skills, created] }));
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 text-zinc-950 font-bold text-xs rounded cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 text-zinc-950 font-bold text-xs rounded cursor-pointer shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Tambah Kelompok</span>
@@ -1524,7 +1524,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     key={gIdx}
                     className="bg-[#0c0d10] border border-zinc-800 rounded-lg p-4 space-y-3 text-xs"
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <input
                         type="text"
                         value={grp.group}
@@ -1534,7 +1534,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           );
                           updateDraft((p) => ({ ...p, skills: next }));
                         }}
-                        className="flex-1 bg-[#14161b] border border-zinc-700 px-3 py-1.5 rounded font-bold text-amber-300 focus:outline-none focus:border-amber-400"
+                        className="min-w-0 flex-1 bg-[#14161b] border border-zinc-700 px-3 py-1.5 rounded font-bold text-amber-300 focus:outline-none focus:border-amber-400"
                       />
                       <button
                         type="button"
@@ -1552,7 +1552,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           );
                           updateDraft((p) => ({ ...p, skills: next }));
                         }}
-                        className="px-2.5 py-1.5 border border-zinc-700 hover:border-amber-400 rounded text-zinc-200 cursor-pointer"
+                        className="px-2.5 py-1.5 border border-zinc-700 hover:border-amber-400 rounded text-zinc-200 cursor-pointer shrink-0"
                       >
                         + Item
                       </button>
@@ -1564,7 +1564,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             skills: p.skills.filter((_, i) => i !== gIdx),
                           }))
                         }
-                        className="p-1.5 text-zinc-500 hover:text-red-400 cursor-pointer"
+                        className="p-1.5 text-zinc-500 hover:text-red-400 cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1666,7 +1666,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {/* ================================================================ */}
           {activeTab === 'experiences' && (
             <div className="bg-[#14161b] border border-zinc-800 rounded-lg p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
                 <div>
                   <h2 className="text-sm font-bold text-amber-400">
                     Prestasi &amp; Pengalaman ({draft.experiences.length})
@@ -1691,7 +1691,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       experiences: [created, ...p.experiences],
                     }));
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 text-zinc-950 font-bold text-xs rounded cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 text-zinc-950 font-bold text-xs rounded cursor-pointer shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Tambah Prestasi</span>

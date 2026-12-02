@@ -408,6 +408,19 @@ export const DEFAULT_GALLERY: GalleryItem[] = [
     videoUrl: '/assets/aistudio/Screen_Recording_2026-12-01_092849_173a83c3.mp4',
   },
   {
+    id: 'fullstack-uiux-dera-hills',
+    mediaType: 'video',
+    titleEn: "UI/UX & FULL-STACK DEMO — DE'RA HILLS CAMP KINTAMANI",
+    titleId: "VIDEO UI/UX & FULL-STACK — DE'RA HILLS CAMP KINTAMANI",
+    captionEn:
+      "Luxury highland glamping & sanctuary web platform for De'Ra Hills Camp Kintamani: purple glassmorphism UI, live Supabase suite inventory & direct reservation engine, interactive gallery folders, TikTok guest stories, and Google Maps contact portal.",
+    captionId:
+      "Video demo desain UI/UX & web full-stack De'Ra Hills Camp Kintamani: antarmuka glassmorphism ungu elegan, sinkronisasi stok kamar Supabase & reservasi langsung, folder galeri interaktif, integrasi ulasan TikTok, serta peta lokasi Google Maps.",
+    date: 'VIDEO UI/UX · GLAMPING WEB',
+    imageUrl: '/assets/aistudio/Screen_Recording_2026-11-30_163342_16453a48_cover.jpg',
+    videoUrl: '/assets/aistudio/Screen_Recording_2026-11-30_163342_16453a48.mp4',
+  },
+  {
     id: 'puspresnas-yic-2023',
     mediaType: 'image',
     titleEn: 'PUSPRESNAS OFFICIAL — GOLD MEDAL YIC MALAYSIA 2023',

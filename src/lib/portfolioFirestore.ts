@@ -236,10 +236,20 @@ function mapExperienceDoc(data: Record<string, unknown>): ExperienceItem & { sor
   };
 }
 
+function getDefaultSyncKeys(): string[] {
+  return [
+    ...DEFAULT_PORTFOLIO_DATA.gallery.map((g) => clampStr(g.id, 140)),
+    ...DEFAULT_PORTFOLIO_DATA.projects.map((p) => clampStr(`proj:${p.id}`, 140)),
+  ]
+    .filter(Boolean)
+    .slice(0, 100);
+}
+
 export function subscribeToPortfolio(
   onData: (payload: PortfolioPayload) => void
 ): () => void {
   let profileData: ProfileData | null = null;
+  let syncedBuiltInIds: string[] | null = null;
   let projectsData: ProjectItem[] | null = null;
   let galleryData: GalleryItem[] | null = null;
   let pressData: PressItem[] | null = null;
@@ -253,25 +263,75 @@ export function subscribeToPortfolio(
       return;
     }
 
+    const syncedSet = new Set(syncedBuiltInIds ?? []);
+
+    const mergedProjects =
+      projectsData && projectsData.length > 0 ? [...projectsData] : [...DEFAULT_PORTFOLIO_DATA.projects];
+    if (projectsData && projectsData.length > 0) {
+      for (const builtinProj of DEFAULT_PORTFOLIO_DATA.projects) {
+        const key = `proj:${builtinProj.id}`;
+        if (!syncedSet.has(key) && !mergedProjects.some((p) => p.id === builtinProj.id)) {
+          mergedProjects.push(builtinProj);
+        }
+      }
+    }
+
+    const mergedGallery =
+      galleryData && galleryData.length > 0 ? [...galleryData] : [...DEFAULT_PORTFOLIO_DATA.gallery];
+    if (galleryData && galleryData.length > 0) {
+      const missingVideos: GalleryItem[] = [];
+      const missingOthers: GalleryItem[] = [];
+      for (const builtinItem of DEFAULT_PORTFOLIO_DATA.gallery) {
+        if (!syncedSet.has(builtinItem.id) && !mergedGallery.some((g) => g.id === builtinItem.id)) {
+          if (builtinItem.mediaType === 'video') {
+            missingVideos.push(builtinItem);
+          } else {
+            missingOthers.push(builtinItem);
+          }
+        }
+      }
+      if (missingVideos.length > 0) {
+        const aladinIdx = mergedGallery.findIndex((g) => g.id === 'aladin-rabies-video-demo');
+        const insertAt = aladinIdx >= 0 ? aladinIdx + 1 : 0;
+        mergedGallery.splice(insertAt, 0, ...missingVideos);
+      }
+      if (missingOthers.length > 0) {
+        const portraitIdx = mergedGallery.findIndex((g) => g.id === 'portrait-formal');
+        if (portraitIdx >= 0) {
+          mergedGallery.splice(portraitIdx, 0, ...missingOthers);
+        } else {
+          mergedGallery.push(...missingOthers);
+        }
+      }
+    }
+
     onData({
       profile: profileData,
-      projects:
-        projectsData && projectsData.length > 0 ? projectsData : DEFAULT_PORTFOLIO_DATA.projects,
-      gallery:
-        galleryData && galleryData.length > 0 ? galleryData : DEFAULT_PORTFOLIO_DATA.gallery,
+      projects: mergedProjects,
+      gallery: mergedGallery,
       press: pressData && pressData.length > 0 ? pressData : DEFAULT_PORTFOLIO_DATA.press,
       skills: skillsData && skillsData.length > 0 ? skillsData : DEFAULT_PORTFOLIO_DATA.skills,
       experiences:
         experiencesData && experiencesData.length > 0
           ? experiencesData
           : DEFAULT_PORTFOLIO_DATA.experiences,
+      syncedBuiltInIds: syncedBuiltInIds ?? undefined,
     });
   };
 
   const unsubProfile = onSnapshot(
     doc(db, COL_META, DOC_PROFILE),
     (snap) => {
-      profileData = snap.exists() ? mapProfileDoc(snap.data()) : null;
+      if (snap.exists()) {
+        const raw = snap.data();
+        profileData = mapProfileDoc(raw);
+        syncedBuiltInIds = Array.isArray(raw.syncedBuiltInIds)
+          ? raw.syncedBuiltInIds.filter((s): s is string => typeof s === 'string')
+          : null;
+      } else {
+        profileData = null;
+        syncedBuiltInIds = null;
+      }
       emit();
     },
     (error) => handleFirestoreError(error, OperationType.GET, `${COL_META}/${DOC_PROFILE}`)
@@ -376,8 +436,11 @@ export async function savePortfolioToFirestore(
     cvUpdatedAt: clampStr(payload.profile.cvUpdatedAt, 60),
   };
 
+  const syncedBuiltInIds = getDefaultSyncKeys();
+
   batch.set(doc(db, COL_META, DOC_PROFILE), {
     ...sanitizedProfile,
+    syncedBuiltInIds,
     updatedBy: uid,
     updatedAt: now,
   });
@@ -639,5 +702,6 @@ export async function savePortfolioToFirestore(
     press: nextPress,
     skills: nextSkills,
     experiences: nextExperiences,
+    syncedBuiltInIds,
   };
 }

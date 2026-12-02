@@ -66,8 +66,8 @@ export const BinaryPortraitCanvas: React.FC<BinaryPortraitCanvasProps> = ({
 
     const updateSize = () => {
       const rect = el.getBoundingClientRect();
-      const w = Math.max(280, Math.floor(rect.width));
-      const h = Math.max(240, Math.floor(rect.height));
+      const w = Math.max(220, Math.floor(rect.width));
+      const h = Math.max(220, Math.floor(rect.height));
       setBoxSize((prev) =>
         Math.abs(prev.width - w) > 4 || Math.abs(prev.height - h) > 4
           ? { width: w, height: h }
@@ -406,7 +406,7 @@ export const BinaryPortraitCanvas: React.FC<BinaryPortraitCanvasProps> = ({
   ];
 
   return (
-    <div className="flex flex-col h-full justify-between gap-3">
+    <div className="flex flex-col h-full min-w-0 justify-between gap-3">
       {/* Mode & Export Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] tracking-wider">
         <div className="flex flex-wrap items-center gap-1">
@@ -443,7 +443,7 @@ export const BinaryPortraitCanvas: React.FC<BinaryPortraitCanvasProps> = ({
       {/* Main CRT Portrait Canvas */}
       <div
         ref={containerRef}
-        className="relative flex-1 min-h-[290px] sm:min-h-[340px] w-full flex items-center justify-center overflow-hidden border border-[var(--crt-muted)]/60 bg-[var(--crt-bg)]"
+        className="relative flex-1 min-h-[260px] sm:min-h-[340px] w-full flex items-center justify-center overflow-hidden border border-[var(--crt-muted)]/60 bg-[var(--crt-bg)]"
         onMouseMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           pointerRef.current = {
@@ -457,12 +457,12 @@ export const BinaryPortraitCanvas: React.FC<BinaryPortraitCanvasProps> = ({
         }}
       >
         {loading && (
-          <div className="text-xs tracking-widest text-[var(--crt-dim)] crt-text-glow">
+          <div className="text-xs tracking-widest text-[var(--crt-dim)] crt-text-glow px-3 text-center">
             {lang === 'id' ? 'MENGONVERSI PIKSEL KE BINER...' : 'COMPILING PIXELS TO BINARY...'}
           </div>
         )}
         {error && (
-          <div className="text-xs tracking-widest text-[var(--crt-primary)]">
+          <div className="text-xs tracking-widest text-[var(--crt-primary)] px-3 text-center">
             {error}
           </div>
         )}
@@ -475,15 +475,15 @@ export const BinaryPortraitCanvas: React.FC<BinaryPortraitCanvasProps> = ({
         />
 
         {/* Subtle corner telemetry label showing actual canvas matrix dimensions */}
-        <div className="pointer-events-none absolute bottom-1.5 right-2 text-[10px] tracking-widest text-[var(--crt-dim)]/80">
+        <div className="pointer-events-none absolute bottom-1.5 right-2 px-1.5 py-0.5 bg-[var(--crt-bg)]/85 text-[10px] tracking-widest text-[var(--crt-dim)]">
           {grid ? `${grid.cols}x${grid.rows}` : `${dims.cols}x${dims.rows}`} MATRIX
         </div>
       </div>
 
       {/* Bio Quote matching reference bottom-left text */}
-      <div className="text-xs sm:text-[13px] leading-relaxed tracking-wide text-[var(--crt-primary)] crt-text-glow">
-        <p className="font-medium">{bioQuote}</p>
-        <p className="text-[11px] text-[var(--crt-dim)] mt-0.5">
+      <div className="text-xs sm:text-[13px] leading-relaxed tracking-wide text-[var(--crt-primary)] crt-text-glow min-w-0">
+        <p className="font-medium break-words">{bioQuote}</p>
+        <p className="text-[11px] text-[var(--crt-dim)] mt-0.5 break-words">
           {lang === 'id'
             ? 'ARAHKAN KURSOR KE FOTO UNTUK EFEK BINER INTERAKTIF · TEKAN [B] GANTI MODE.'
             : 'HOVER PORTRAIT FOR LIVE BINARY HALO · PRESS [B] TO CYCLE RENDER MODE.'}

@@ -547,16 +547,16 @@ export default function App() {
 
         {/* CRT Phosphor Screen */}
         <div
-          className={`relative flex-1 bg-[var(--crt-bg)] text-[var(--crt-primary)] p-4 sm:p-7 lg:p-9 flex flex-col justify-between gap-4 overflow-hidden ${
+          className={`relative flex-1 bg-[var(--crt-bg)] text-[var(--crt-primary)] p-3 sm:p-7 lg:p-9 flex flex-col justify-between gap-4 overflow-hidden ${
             scanlines ? 'crt-scanlines' : ''
           } crt-vignette`}
         >
           {/* 1. TOP TERMINAL STATUS HEADER */}
-          <header className="relative z-10 flex items-center justify-between gap-4 text-xs sm:text-[13px] tracking-widest crt-text-glow">
+          <header className="relative z-10 flex items-center justify-between gap-2 sm:gap-4 text-[11px] sm:text-[13px] tracking-wider sm:tracking-widest crt-text-glow">
             <button
               type="button"
               onClick={() => setSection('portrait')}
-              className="text-left hover:text-[var(--crt-bright)] transition-colors truncate cursor-pointer"
+              className="min-w-0 flex-1 text-left hover:text-[var(--crt-bright)] transition-colors truncate cursor-pointer"
             >
               ↗ {profile.handle}
             </button>
@@ -570,36 +570,36 @@ export default function App() {
           </header>
 
           {/* 2. EMBLEM + INVERTED AMBER HERO BANNER (Signature of Reference) */}
-          <section className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
+          <section className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-6">
             <div className="pl-1 sm:pl-2">
               <PixelEmblem />
             </div>
 
-            <div className="flex-1 w-full bg-[var(--crt-primary)] text-[var(--crt-invert-text)] px-3.5 py-2.5 crt-box-glow">
-              <div className="text-xs sm:text-[13px] font-bold tracking-wider">
+            <div className="flex-1 min-w-0 w-full bg-[var(--crt-primary)] text-[var(--crt-invert-text)] px-3.5 py-2.5 crt-box-glow">
+              <div className="text-xs sm:text-[13px] font-bold tracking-wider break-words leading-snug">
                 {lang === 'id' ? profile.bannerTitleId : profile.bannerTitleEn}
               </div>
-              <p className="text-[11px] sm:text-xs font-medium leading-snug tracking-wide mt-0.5">
+              <p className="text-[11px] sm:text-xs font-medium leading-snug tracking-wide mt-1 break-words">
                 {lang === 'id' ? profile.bannerBodyId : profile.bannerBodyEn}
               </p>
             </div>
           </section>
 
           {/* 3. MAIN 2-COLUMN CRT WORKSPACE */}
-          <main className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 border-t border-dotted border-[var(--crt-muted)] pt-4">
+          <main className="relative z-10 flex-1 min-w-0 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 border-t border-dotted border-[var(--crt-muted)] pt-4">
             {/* LEFT COLUMN: MAIN VIEWPORT (Portrait Binary / Projects / Stack / Exp / Config) */}
-            <div className="lg:col-span-7 flex flex-col min-h-[390px]">
-              <div className="flex items-center justify-between text-[11px] tracking-widest text-[var(--crt-bright)] crt-text-glow mb-2.5">
-                <span>
+            <div className="lg:col-span-7 min-w-0 flex flex-col min-h-[300px] sm:min-h-[390px]">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] sm:text-[11px] tracking-wider sm:tracking-widest text-[var(--crt-bright)] crt-text-glow mb-2.5">
+                <span className="min-w-0 break-words">
                   MODULE 0{activeNav.num}: {lang === 'id' ? activeNav.labelId : activeNav.labelEn}
                 </span>
                 <span className="hidden sm:inline text-[var(--crt-muted)] select-none">
                   ·······························
                 </span>
-                <span className="text-[var(--crt-dim)]">{profile.location}</span>
+                <span className="text-[var(--crt-dim)] shrink-0">{profile.location}</span>
               </div>
 
-              <div className="flex-1">
+              <div className="flex-1 min-w-0 flex flex-col">
                 {section === 'portrait' && (
                   <BinaryPortraitCanvas
                     photoUrl={profile.photoUrl}
@@ -673,10 +673,10 @@ export default function App() {
             </div>
 
             {/* RIGHT COLUMN: NAVIGATION, KEYBOARD SHORTCUTS & ACTION STACK */}
-            <aside className="lg:col-span-5 flex flex-col justify-between gap-4 border-t lg:border-t-0 lg:border-l border-dotted border-[var(--crt-muted)] pt-4 lg:pt-0 lg:pl-6">
-              <div className="space-y-3">
+            <aside className="lg:col-span-5 min-w-0 flex flex-col justify-between gap-4 border-t lg:border-t-0 lg:border-l border-dotted border-[var(--crt-muted)] pt-4 lg:pt-0 lg:pl-6">
+              <div className="space-y-3 min-w-0">
                 <div className="space-y-1">
-                  <div className="text-[11px] tracking-widest text-[var(--crt-dim)]">
+                  <div className="text-[11px] tracking-wider sm:tracking-widest text-[var(--crt-dim)] break-words leading-snug">
                     {profile.name} · YIC GOLD · NASFIA #1 · OPSI #3
                   </div>
                   <div className="text-xs sm:text-[13px] font-semibold tracking-wider text-[var(--crt-bright)] crt-text-glow border-b border-dotted border-[var(--crt-muted)] pb-2">
@@ -693,16 +693,16 @@ export default function App() {
                         key={item.id}
                         type="button"
                         onClick={() => setSection(item.id)}
-                        className={`w-full text-left px-2.5 py-1.5 text-xs sm:text-[13px] tracking-wider transition-colors flex items-center justify-between cursor-pointer ${
+                        className={`w-full text-left px-2.5 py-2 sm:py-1.5 text-xs sm:text-[13px] tracking-wider transition-colors flex items-center justify-between gap-2 cursor-pointer ${
                           active
                             ? 'bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold crt-box-glow'
                             : 'text-[var(--crt-primary)] hover:bg-[var(--crt-surface)] hover:text-[var(--crt-bright)]'
                         }`}
                       >
-                        <span className="whitespace-nowrap">
+                        <span className="min-w-0 truncate">
                           {active ? '>' : ' '} {item.num} {lang === 'id' ? item.labelId : item.labelEn}
                         </span>
-                        {active && <span className="text-[10px]">ACTIVE</span>}
+                        {active && <span className="text-[10px] shrink-0">ACTIVE</span>}
                       </button>
                     );
                   })}
@@ -715,30 +715,30 @@ export default function App() {
                 </div>
 
                 {/* Quick Utility Keybinds */}
-                <div className="space-y-1.5 pt-1 text-xs tracking-wider border-t border-dotted border-[var(--crt-muted)]">
+                <div className="space-y-1.5 pt-1.5 text-xs tracking-wider border-t border-dotted border-[var(--crt-muted)]">
                   <button
                     type="button"
                     onClick={() => setSection('portrait')}
-                    className="w-full flex items-center justify-between py-0.5 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] cursor-pointer"
+                    className="w-full flex items-center justify-between gap-2 py-1 sm:py-0.5 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] cursor-pointer text-left"
                   >
-                    <span>{lang === 'id' ? 'LIHAT PROFIL [U]' : 'READ PROFILE [U]'}</span>
-                    <span>↵</span>
+                    <span className="min-w-0 truncate">{lang === 'id' ? 'LIHAT PROFIL [U]' : 'READ PROFILE [U]'}</span>
+                    <span className="shrink-0">↵</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowShortcuts(true)}
-                    className="w-full flex items-center justify-between py-0.5 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] cursor-pointer"
+                    className="w-full flex items-center justify-between gap-2 py-1 sm:py-0.5 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] cursor-pointer text-left"
                   >
-                    <span>{lang === 'id' ? 'SEMUA PINTASAN [?]' : 'ALL SHORTCUTS [?]'}</span>
-                    <span>↵</span>
+                    <span className="min-w-0 truncate">{lang === 'id' ? 'SEMUA PINTASAN [?]' : 'ALL SHORTCUTS [?]'}</span>
+                    <span className="shrink-0">↵</span>
                   </button>
                   <button
                     type="button"
                     onClick={cycleTheme}
-                    className="w-full flex items-center justify-between py-0.5 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] cursor-pointer"
+                    className="w-full flex items-center justify-between gap-2 py-1 sm:py-0.5 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] cursor-pointer text-left"
                   >
-                    <span>COLOR: {theme.toUpperCase()} [C]</span>
-                    <span>↻</span>
+                    <span className="min-w-0 truncate">COLOR: {theme.toUpperCase()} [C]</span>
+                    <span className="shrink-0">↻</span>
                   </button>
                   <button
                     type="button"
@@ -746,10 +746,10 @@ export default function App() {
                       setSection('portrait');
                       cyclePortraitMode();
                     }}
-                    className="w-full flex items-center justify-between py-0.5 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] cursor-pointer"
+                    className="w-full flex items-center justify-between gap-2 py-1 sm:py-0.5 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] cursor-pointer text-left"
                   >
-                    <span>PORTRAIT: {portraitMode.toUpperCase()} [B]</span>
-                    <span>↻</span>
+                    <span className="min-w-0 truncate">PORTRAIT: {portraitMode.toUpperCase()} [B]</span>
+                    <span className="shrink-0">↻</span>
                   </button>
                 </div>
               </div>
@@ -762,26 +762,26 @@ export default function App() {
                     setSection('gallery');
                     setGalleryTab('news');
                   }}
-                  className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-[var(--crt-primary)] hover:text-[var(--crt-invert-text)] transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2 sm:py-1.5 hover:bg-[var(--crt-primary)] hover:text-[var(--crt-invert-text)] transition-colors cursor-pointer text-left"
                 >
-                  <span>{lang === 'id' ? 'GALERI & BERITA' : 'GALLERY & PRESS'}</span>
-                  <span>[G]</span>
+                  <span className="min-w-0 truncate">{lang === 'id' ? 'GALERI & BERITA' : 'GALLERY & PRESS'}</span>
+                  <span className="shrink-0">[G]</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setSection('experience')}
-                  className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-[var(--crt-primary)] hover:text-[var(--crt-invert-text)] transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2 sm:py-1.5 hover:bg-[var(--crt-primary)] hover:text-[var(--crt-invert-text)] transition-colors cursor-pointer text-left"
                 >
-                  <span>{lang === 'id' ? 'PRESTASI / CV' : 'AWARDS / CV'}</span>
-                  <span>[R]</span>
+                  <span className="min-w-0 truncate">{lang === 'id' ? 'PRESTASI / CV' : 'AWARDS / CV'}</span>
+                  <span className="shrink-0">[R]</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowContact(true)}
-                  className="w-full flex items-center justify-between px-3 py-1.5 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold hover:bg-[var(--crt-bright)] transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2 sm:py-1.5 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold hover:bg-[var(--crt-bright)] transition-colors cursor-pointer text-left"
                 >
-                  <span>{lang === 'id' ? 'HUBUNGI SAYA' : 'CONTACT ME'}</span>
-                  <span>[M]</span>
+                  <span className="min-w-0 truncate">{lang === 'id' ? 'HUBUNGI SAYA' : 'CONTACT ME'}</span>
+                  <span className="shrink-0">[M]</span>
                 </button>
               </div>
             </aside>
@@ -798,7 +798,7 @@ export default function App() {
             >
               <div
                 onClick={() => inputRef.current?.focus()}
-                className="flex-1 flex items-center gap-2 bg-[var(--crt-surface)]/55 border border-[var(--crt-muted)] focus-within:border-[var(--crt-primary)] px-3 py-1.5 cursor-text"
+                className="flex-1 min-w-0 flex items-center gap-2 bg-[var(--crt-surface)]/55 border border-[var(--crt-muted)] focus-within:border-[var(--crt-primary)] px-3 py-1.5 cursor-text"
               >
                 <span className="text-xs font-bold tracking-wider text-[var(--crt-bright)] whitespace-nowrap shrink-0">
                   YOU &gt;
@@ -833,21 +833,21 @@ export default function App() {
                       : 'type command: binary, ascii, projects, theme green, help...'
                   }
                   aria-label="Terminal command input"
-                  className="w-full bg-transparent text-xs text-[var(--crt-bright)] placeholder:text-[var(--crt-dim)]/75 focus:outline-none"
+                  className="min-w-0 w-full bg-transparent text-xs text-[var(--crt-bright)] placeholder:text-[var(--crt-dim)]/75 focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="px-5 py-1.5 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] text-xs font-bold tracking-wider hover:bg-[var(--crt-bright)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-5 py-2 sm:py-1.5 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] text-xs font-bold tracking-wider hover:bg-[var(--crt-bright)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 SEND ↵
               </button>
             </form>
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] tracking-wider text-[var(--crt-dim)]">
-              <span>↳ {cliFeedback}</span>
-              <span className="hidden sm:inline">
+              <span className="min-w-0 break-words">↳ {cliFeedback}</span>
+              <span className="hidden sm:inline shrink-0">
                 {profile.email} · {profile.github}
               </span>
             </div>

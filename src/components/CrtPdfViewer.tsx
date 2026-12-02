@@ -116,7 +116,7 @@ export const CrtPdfViewer: React.FC<CrtPdfViewerProps> = ({
         if (cancelled) return;
 
         const baseViewport = page.getViewport({ scale: 1 });
-        const availableWidth = Math.max(300, container.clientWidth - 32);
+        const availableWidth = Math.max(220, container.clientWidth - 24);
         const fitScale = Math.min(1.8, availableWidth / baseViewport.width);
         const effectiveScale = fitScale * zoom;
         const viewport = page.getViewport({ scale: effectiveScale });
@@ -176,143 +176,150 @@ export const CrtPdfViewer: React.FC<CrtPdfViewerProps> = ({
   };
 
   return (
-    <div className="absolute inset-0 z-30 bg-[var(--crt-bg)]/98 p-3 sm:p-5 flex flex-col gap-2.5">
-      {/* Header bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--crt-primary)] pb-2">
-        <div className="min-w-0">
-          <div className="text-xs sm:text-sm font-bold tracking-wider text-[var(--crt-bright)] crt-text-glow truncate">
-            {project.index}. {project.title}
-          </div>
-          {(project.awardId || project.awardEn) && (
-            <div className="text-[10px] tracking-wider text-[var(--crt-primary)] truncate">
-              ★ {lang === 'id' ? project.awardId : project.awardEn}
+    <div
+      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-[2px] p-2 sm:p-6 flex items-center justify-center"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-4xl h-[92dvh] bg-[var(--crt-bg)] border border-[var(--crt-primary)] crt-box-glow p-3 sm:p-5 flex flex-col gap-2.5 overflow-hidden">
+        {/* Header bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--crt-primary)] pb-2 shrink-0">
+          <div className="min-w-0 flex-1">
+            <div className="text-xs sm:text-sm font-bold tracking-wider text-[var(--crt-bright)] crt-text-glow truncate">
+              {project.index}. {project.title}
             </div>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5 shrink-0 text-[11px]">
-          <button
-            type="button"
-            onClick={() => setAmberFilter((v) => !v)}
-            className={`px-2 py-1 border transition-colors cursor-pointer whitespace-nowrap ${
-              amberFilter
-                ? 'bg-[var(--crt-primary)] text-[var(--crt-invert-text)] border-[var(--crt-primary)] font-bold'
-                : 'border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)]'
-            }`}
-          >
-            {amberFilter ? 'CRT TINT: ON' : 'ORIGINAL'}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleDownload}
-            className="inline-flex items-center gap-1 px-2.5 py-1 border border-[var(--crt-primary)] text-[var(--crt-primary)] hover:bg-[var(--crt-primary)] hover:text-[var(--crt-invert-text)] transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <Download className="w-3 h-3" />
-            <span>{lang === 'id' ? 'UNDUH PDF' : 'DOWNLOAD PDF'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-2.5 py-1 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold hover:bg-[var(--crt-bright)] cursor-pointer whitespace-nowrap"
-          >
-            {lang === 'id' ? 'TUTUP [ESC]' : 'CLOSE [ESC]'}
-          </button>
-        </div>
-      </div>
-
-      {/* Pagination & Zoom Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--crt-primary)] bg-[var(--crt-surface)]/70 border border-[var(--crt-muted)] px-2.5 py-1.5">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            disabled={pageNum <= 1 || loadingDoc}
-            onClick={() => setPageNum((p) => Math.max(1, p - 1))}
-            aria-label="Previous page"
-            className="inline-flex items-center gap-1 px-2 py-0.5 border border-[var(--crt-muted)] hover:border-[var(--crt-primary)] disabled:opacity-35 cursor-pointer"
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-            <span>PREV</span>
-          </button>
-
-          <span className="px-2 tracking-wider">
-            {lang === 'id' ? 'HALAMAN' : 'PAGE'}{' '}
-            <strong className="text-[var(--crt-bright)]">{pageNum}</strong> / {numPages || '—'}
-          </span>
-
-          <button
-            type="button"
-            disabled={pageNum >= numPages || loadingDoc}
-            onClick={() => setPageNum((p) => Math.min(numPages, p + 1))}
-            aria-label="Next page"
-            className="inline-flex items-center gap-1 px-2 py-0.5 border border-[var(--crt-muted)] hover:border-[var(--crt-primary)] disabled:opacity-35 cursor-pointer"
-          >
-            <span>NEXT</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.15).toFixed(2)))}
-            aria-label="Zoom out"
-            className="p-1 border border-[var(--crt-muted)] hover:border-[var(--crt-primary)] cursor-pointer"
-          >
-            <ZoomOut className="w-3.5 h-3.5" />
-          </button>
-          <span className="w-12 text-center">{Math.round(zoom * 100)}%</span>
-          <button
-            type="button"
-            onClick={() => setZoom((z) => Math.min(2.2, +(z + 0.15).toFixed(2)))}
-            aria-label="Zoom in"
-            className="p-1 border border-[var(--crt-muted)] hover:border-[var(--crt-primary)] cursor-pointer"
-          >
-            <ZoomIn className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </div>
-
-      {/* PDF Canvas Viewport */}
-      <div
-        ref={containerRef}
-        className="relative flex-1 overflow-auto crt-scroll border border-[var(--crt-muted)] bg-[#110d09] p-4 flex flex-col items-center"
-      >
-        {loadingDoc && (
-          <div className="my-auto text-xs tracking-widest text-[var(--crt-primary)] crt-text-glow">
-            {lang === 'id' ? 'MEMUAT HALAMAN DOKUMEN PDF...' : 'DECODING PDF DOCUMENT...'}
-          </div>
-        )}
-
-        {error && (
-          <div className="my-auto text-center space-y-2 max-w-md">
-            <div className="text-xs text-[var(--crt-bright)]">{error}</div>
-            <button
-              type="button"
-              onClick={handleDownload}
-              className="px-3 py-1.5 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] text-xs font-bold cursor-pointer"
-            >
-              {lang === 'id' ? 'UNDUH PDF LANGSUNG' : 'DOWNLOAD PDF DIRECTLY'}
-            </button>
-          </div>
-        )}
-
-        {!loadingDoc && !error && (
-          <div className="relative">
-            <canvas
-              ref={canvasRef}
-              className={`block shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-[filter] duration-200 ${
-                amberFilter ? 'invert hue-rotate-180 sepia saturate-200 contrast-110' : ''
-              }`}
-            />
-            {renderingPage && (
-              <div className="absolute top-2 right-2 px-2 py-0.5 bg-[var(--crt-bg)]/90 border border-[var(--crt-primary)] text-[10px] text-[var(--crt-primary)]">
-                RENDERING...
+            {(project.awardId || project.awardEn) && (
+              <div className="text-[10px] tracking-wider text-[var(--crt-primary)] truncate">
+                ★ {lang === 'id' ? project.awardId : project.awardEn}
               </div>
             )}
           </div>
-        )}
+
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0 text-[11px]">
+            <button
+              type="button"
+              onClick={() => setAmberFilter((v) => !v)}
+              className={`px-2 py-1 border transition-colors cursor-pointer whitespace-nowrap ${
+                amberFilter
+                  ? 'bg-[var(--crt-primary)] text-[var(--crt-invert-text)] border-[var(--crt-primary)] font-bold'
+                  : 'border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)]'
+              }`}
+            >
+              {amberFilter ? 'CRT TINT: ON' : 'ORIGINAL'}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="inline-flex items-center gap-1 px-2.5 py-1 border border-[var(--crt-primary)] text-[var(--crt-primary)] hover:bg-[var(--crt-primary)] hover:text-[var(--crt-invert-text)] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Download className="w-3 h-3" />
+              <span>{lang === 'id' ? 'UNDUH PDF' : 'DOWNLOAD PDF'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-2.5 py-1 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold hover:bg-[var(--crt-bright)] cursor-pointer whitespace-nowrap"
+            >
+              {lang === 'id' ? 'TUTUP [ESC]' : 'CLOSE [ESC]'}
+            </button>
+          </div>
+        </div>
+
+        {/* Pagination & Zoom Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--crt-primary)] bg-[var(--crt-surface)]/70 border border-[var(--crt-muted)] px-2.5 py-1.5 shrink-0">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={pageNum <= 1 || loadingDoc}
+              onClick={() => setPageNum((p) => Math.max(1, p - 1))}
+              aria-label="Previous page"
+              className="inline-flex items-center gap-1 px-2 py-0.5 border border-[var(--crt-muted)] hover:border-[var(--crt-primary)] disabled:opacity-35 cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span>PREV</span>
+            </button>
+
+            <span className="px-1.5 sm:px-2 tracking-wider whitespace-nowrap">
+              {lang === 'id' ? 'HAL' : 'PAGE'}{' '}
+              <strong className="text-[var(--crt-bright)]">{pageNum}</strong> / {numPages || '—'}
+            </span>
+
+            <button
+              type="button"
+              disabled={pageNum >= numPages || loadingDoc}
+              onClick={() => setPageNum((p) => Math.min(numPages, p + 1))}
+              aria-label="Next page"
+              className="inline-flex items-center gap-1 px-2 py-0.5 border border-[var(--crt-muted)] hover:border-[var(--crt-primary)] disabled:opacity-35 cursor-pointer"
+            >
+              <span>NEXT</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.15).toFixed(2)))}
+              aria-label="Zoom out"
+              className="p-1 border border-[var(--crt-muted)] hover:border-[var(--crt-primary)] cursor-pointer"
+            >
+              <ZoomOut className="w-3.5 h-3.5" />
+            </button>
+            <span className="w-11 text-center">{Math.round(zoom * 100)}%</span>
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.min(2.2, +(z + 0.15).toFixed(2)))}
+              aria-label="Zoom in"
+              className="p-1 border border-[var(--crt-muted)] hover:border-[var(--crt-primary)] cursor-pointer"
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* PDF Canvas Viewport */}
+        <div
+          ref={containerRef}
+          className="relative flex-1 min-h-0 overflow-auto crt-scroll border border-[var(--crt-muted)] bg-[#110d09] p-2 sm:p-4 flex flex-col items-center"
+        >
+          {loadingDoc && (
+            <div className="my-auto text-xs tracking-widest text-[var(--crt-primary)] crt-text-glow text-center">
+              {lang === 'id' ? 'MEMUAT HALAMAN DOKUMEN PDF...' : 'DECODING PDF DOCUMENT...'}
+            </div>
+          )}
+
+          {error && (
+            <div className="my-auto text-center space-y-2 max-w-md px-2">
+              <div className="text-xs text-[var(--crt-bright)] break-words">{error}</div>
+              <button
+                type="button"
+                onClick={handleDownload}
+                className="px-3 py-1.5 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] text-xs font-bold cursor-pointer"
+              >
+                {lang === 'id' ? 'UNDUH PDF LANGSUNG' : 'DOWNLOAD PDF DIRECTLY'}
+              </button>
+            </div>
+          )}
+
+          {!loadingDoc && !error && (
+            <div className="relative">
+              <canvas
+                ref={canvasRef}
+                className={`block shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-[filter] duration-200 ${
+                  amberFilter ? 'invert hue-rotate-180 sepia saturate-200 contrast-110' : ''
+                }`}
+              />
+              {renderingPage && (
+                <div className="absolute top-2 right-2 px-2 py-0.5 bg-[var(--crt-bg)]/90 border border-[var(--crt-primary)] text-[10px] text-[var(--crt-primary)]">
+                  RENDERING...
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
