@@ -14,6 +14,8 @@ import {
   SkillsView,
 } from './components/CrtScreenViews';
 import { DEFAULT_PORTFOLIO_DATA } from './data/portfolioData';
+import './lib/firebase';
+import { subscribeToPortfolio } from './lib/portfolioFirestore';
 import {
   CrtTheme,
   GalleryItem,
@@ -127,19 +129,11 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    fetch('/api/portfolio')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: PortfolioPayload | null) => {
-        if (active && data && data.profile && Array.isArray(data.projects)) {
-          setPortfolio(data);
-        }
-      })
-      .catch(() => {
-        // Keep bundled defaults if offline
-      });
+    const unsubscribe = subscribeToPortfolio((data) => {
+      setPortfolio(data);
+    });
     return () => {
-      active = false;
+      unsubscribe();
     };
   }, []);
 

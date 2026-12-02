@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { onAuthStateChanged, signInWithPopup, signOut, type User as FirebaseUser } from 'firebase/auth';
 import {
   ArrowLeft,
   Award,
@@ -8,7 +9,6 @@ import {
   FileText,
   FolderKanban,
   Image as ImageIcon,
-  Lock,
   LogOut,
   Plus,
   RotateCcw,
@@ -19,6 +19,14 @@ import {
   User,
   Video,
 } from 'lucide-react';
+import { DEFAULT_PORTFOLIO_DATA } from '../data/portfolioData';
+import { auth, googleAuthProvider } from '../lib/firebase';
+import {
+  ADMIN_EMAIL,
+  ensureAdminRecord,
+  isAuthorizedAdminUser,
+  savePortfolioToFirestore,
+} from '../lib/portfolioFirestore';
 import {
   ExperienceItem,
   GalleryItem,
@@ -36,20 +44,13 @@ interface AdminDashboardProps {
   onNavigateHome: () => void;
 }
 
-interface AuthStatus {
-  envManaged: boolean;
-  setupRequired: boolean;
-}
-
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   portfolio,
   onPortfolioSaved,
   onNavigateHome,
 }) => {
-  const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
-  const [authToken, setAuthToken] = useState<string | null>(null);
-  const [passcodeInput, setPasscodeInput] = useState('');
-  const [confirmPasscodeInput, setConfirmPasscodeInput] = useState('');
+  const [authUser, setAuthUser] = useState<FirebaseUser | null>(null);
+  const [authChecking, setAuthChecking] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
 
@@ -70,106 +71,89 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   }, [portfolio, dirty]);
 
-  const fetchAuthStatus = useCallback(async () => {
-    try {
-      const res = await fetch('/api/admin/auth/status');
-      if (!res.ok) throw new Error('Gagal memeriksa status admin');
-      const data = (await res.json()) as AuthStatus;
-      setAuthStatus(data);
-    } catch {
-      setAuthError('Server admin tidak merespons. Pastikan dijalankan melalui "npm run dev".');
-    }
-  }, []);
-
   useEffect(() => {
-    void fetchAuthStatus();
-  }, [fetchAuthStatus]);
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        setAuthUser(null);
+        setAuthChecking(false);
+        return;
+      }
+      try {
+        const ok = await isAuthorizedAdminUser(user);
+        if (!ok) {
+          setAuthError(
+            `Akun ${user.email || 'ini'} tidak memiliki akses admin. Gunakan akun Google ${ADMIN_EMAIL}.`
+          );
+          await signOut(auth);
+          setAuthUser(null);
+        } else {
+          await ensureAdminRecord(user);
+          setAuthError(null);
+          setAuthUser(user);
+        }
+      } catch (err) {
+        setAuthError(err instanceof Error ? err.message : 'Gagal memverifikasi otorisasi admin.');
+        setAuthUser(null);
+      } finally {
+        setAuthChecking(false);
+      }
+    });
+    return () => unsubscribe();
+  }, []);
 
   const showNotice = useCallback((type: 'success' | 'error', text: string) => {
     setStatusNotice({ type, text });
     window.setTimeout(() => {
       setStatusNotice((prev) => (prev?.text === text ? null : prev));
-    }, 4500);
+    }, 5000);
   }, []);
 
-  const handleAuthSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleGoogleLogin = async () => {
     setAuthError(null);
-    const trimmed = passcodeInput.trim();
-    if (!trimmed) {
-      setAuthError('Masukkan kata sandi admin.');
-      return;
-    }
-
-    if (authStatus?.setupRequired) {
-      if (trimmed.length < 6) {
-        setAuthError('Kata sandi admin minimal 6 karakter.');
-        return;
-      }
-      if (trimmed !== confirmPasscodeInput.trim()) {
-        setAuthError('Konfirmasi kata sandi tidak cocok.');
-        return;
-      }
-    }
-
     setAuthLoading(true);
     try {
-      const endpoint = authStatus?.setupRequired
-        ? '/api/admin/auth/setup'
-        : '/api/admin/auth/login';
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ passcode: trimmed }),
-      });
-      const data = (await res.json()) as { token?: string; error?: string };
-      if (!res.ok || !data.token) {
-        throw new Error(data.error || 'Otentikasi gagal');
+      const cred = await signInWithPopup(auth, googleAuthProvider);
+      const ok = await isAuthorizedAdminUser(cred.user);
+      if (!ok) {
+        setAuthError(
+          `Akun ${cred.user.email || 'ini'} bukan admin terdaftar. Masuk dengan ${ADMIN_EMAIL}.`
+        );
+        await signOut(auth);
+        setAuthUser(null);
+        return;
       }
-      setAuthToken(data.token);
-      setPasscodeInput('');
-      setConfirmPasscodeInput('');
-      setAuthStatus((prev) => (prev ? { ...prev, setupRequired: false } : prev));
+      await ensureAdminRecord(cred.user);
+      setAuthUser(cred.user);
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Otentikasi gagal');
+      const msg = err instanceof Error ? err.message : 'Login Google dibatalkan atau gagal.';
+      if (!msg.includes('popup-closed-by-user')) {
+        setAuthError(msg);
+      }
     } finally {
       setAuthLoading(false);
     }
   };
 
   const persistDraft = useCallback(
-    async (nextPayload: PortfolioPayload, successMsg = 'Semua perubahan berhasil disimpan.') => {
-      if (!authToken) return;
+    async (
+      nextPayload: PortfolioPayload,
+      successMsg = 'Semua perubahan berhasil disimpan ke database cloud.'
+    ) => {
+      if (!authUser) return;
       setSaving(true);
       try {
-        const res = await fetch('/api/portfolio', {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${authToken}`,
-          },
-          body: JSON.stringify(nextPayload),
-        });
-        const data = (await res.json()) as { portfolio?: PortfolioPayload; error?: string };
-        if (res.status === 401) {
-          setAuthToken(null);
-          setAuthError('Sesi admin kedaluwarsa. Silakan masuk kembali.');
-          return;
-        }
-        if (!res.ok || !data.portfolio) {
-          throw new Error(data.error || 'Gagal menyimpan data.');
-        }
-        setDraft(data.portfolio);
+        const saved = await savePortfolioToFirestore(nextPayload, authUser.uid);
+        setDraft(saved);
         setDirty(false);
-        onPortfolioSaved(data.portfolio);
+        onPortfolioSaved(saved);
         showNotice('success', successMsg);
       } catch (err) {
-        showNotice('error', err instanceof Error ? err.message : 'Gagal menyimpan.');
+        showNotice('error', err instanceof Error ? err.message : 'Gagal menyimpan ke database.');
       } finally {
         setSaving(false);
       }
     },
-    [authToken, onPortfolioSaved, showNotice]
+    [authUser, onPortfolioSaved, showNotice]
   );
 
   const uploadBinaryFile = useCallback(
@@ -178,9 +162,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       kind: 'image' | 'video' | 'pdf',
       keyId: string
     ): Promise<string | null> => {
-      if (!authToken) return null;
+      if (!authUser) return null;
       setUploadingKey(keyId);
       try {
+        const token = await authUser.getIdToken();
         const buffer = await file.arrayBuffer();
         const res = await fetch('/api/upload', {
           method: 'POST',
@@ -188,16 +173,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             'Content-Type': 'application/octet-stream',
             'X-Upload-Kind': kind,
             'X-File-Name': file.name,
-            Authorization: `Bearer ${authToken}`,
+            Authorization: `Bearer ${token}`,
           },
           body: buffer,
         });
-        const data = (await res.json()) as { url?: string; error?: string };
-        if (res.status === 401) {
-          setAuthToken(null);
-          setAuthError('Sesi admin kedaluwarsa. Silakan masuk kembali.');
-          return null;
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          throw new Error(
+            'Upload berkas langsung hanya tersedia saat server Node aktif. Pada hosting statis (Cloudflare/Vercel), tempel URL berkas pada kolom URL.'
+          );
         }
+        const data = (await res.json()) as { url?: string; error?: string };
         if (!res.ok || !data.url) {
           throw new Error(data.error || 'Gagal mengunggah berkas.');
         }
@@ -209,28 +195,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         setUploadingKey(null);
       }
     },
-    [authToken, showNotice]
+    [authUser, showNotice]
   );
 
   const handleResetDefaults = async () => {
-    if (!authToken) return;
+    if (!authUser) return;
     setSaving(true);
     try {
-      const res = await fetch('/api/portfolio/reset', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${authToken}` },
-      });
-      const data = (await res.json()) as { portfolio?: PortfolioPayload; error?: string };
-      if (!res.ok || !data.portfolio) {
-        throw new Error(data.error || 'Gagal mereset portofolio.');
-      }
-      setDraft(data.portfolio);
+      const saved = await savePortfolioToFirestore(DEFAULT_PORTFOLIO_DATA, authUser.uid);
+      setDraft(saved);
       setDirty(false);
       setSelectedProjectIdx(0);
-      onPortfolioSaved(data.portfolio);
+      onPortfolioSaved(saved);
       showNotice('success', 'Data portofolio dikembalikan ke bawaan awal.');
     } catch (err) {
-      showNotice('error', err instanceof Error ? err.message : 'Gagal mereset.');
+      showNotice('error', err instanceof Error ? err.message : 'Gagal mereset data.');
     } finally {
       setSaving(false);
     }
@@ -245,91 +224,51 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   /* AUTHENTICATION GATE                                                      */
   /* ------------------------------------------------------------------------ */
 
-  if (!authToken) {
+  if (!authUser) {
     return (
       <div className="min-h-screen bg-[#0c0d10] text-zinc-100 font-crt flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-[#14161b] border border-zinc-800 rounded-lg p-6 sm:p-8 shadow-2xl space-y-6">
           <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400">
-                {authStatus?.setupRequired ? (
-                  <ShieldCheck className="w-5 h-5" />
-                ) : (
-                  <Lock className="w-5 h-5" />
-                )}
+                <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
                 <h1 className="text-sm font-bold tracking-wider text-amber-400">
                   ADMIN CONSOLE // /ADMIN
                 </h1>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  {authStatus?.setupRequired
-                    ? 'Aktivasi Kata Sandi Admin Pertama Kali'
-                    : 'Masuk untuk mengelola isi portofolio & CV'}
+                  Masuk dengan Google Admin untuk mengelola portofolio
                 </p>
               </div>
             </div>
           </div>
 
           {authError && (
-            <div className="p-3 bg-red-500/10 border border-red-500/40 rounded text-xs text-red-300">
+            <div className="p-3 bg-red-500/10 border border-red-500/40 rounded text-xs text-red-300 leading-relaxed">
               {authError}
             </div>
           )}
 
-          {authStatus === null ? (
+          {authChecking ? (
             <div className="py-6 text-center text-xs text-zinc-400">
-              Memeriksa koneksi server lokal...
+              Memeriksa sesi autentikasi...
             </div>
           ) : (
-            <form onSubmit={handleAuthSubmit} className="space-y-4">
-              {authStatus.setupRequired && (
-                <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded text-xs text-amber-200 leading-relaxed">
-                  Belum ada kata sandi admin tersimpan. Buat kata sandi pribadi sekarang (minimal 6 karakter) untuk mengunci akses dashboard ini.
-                </div>
-              )}
-
-              <label className="block space-y-1.5">
-                <span className="text-xs text-zinc-400">
-                  {authStatus.setupRequired ? 'Buat Kata Sandi Admin' : 'Kata Sandi Admin'}
-                </span>
-                <input
-                  type="password"
-                  required
-                  value={passcodeInput}
-                  onChange={(e) => setPasscodeInput(e.target.value)}
-                  placeholder="••••••••"
-                  autoFocus
-                  className="w-full bg-[#0c0d10] border border-zinc-700 focus:border-amber-400 rounded px-3 py-2.5 text-sm text-zinc-100 focus:outline-none"
-                />
-              </label>
-
-              {authStatus.setupRequired && (
-                <label className="block space-y-1.5">
-                  <span className="text-xs text-zinc-400">Ulangi Kata Sandi Admin</span>
-                  <input
-                    type="password"
-                    required
-                    value={confirmPasscodeInput}
-                    onChange={(e) => setConfirmPasscodeInput(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full bg-[#0c0d10] border border-zinc-700 focus:border-amber-400 rounded px-3 py-2.5 text-sm text-zinc-100 focus:outline-none"
-                  />
-                </label>
-              )}
+            <div className="space-y-4">
+              <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded text-xs text-amber-200 leading-relaxed">
+                Akses tulis database cloud hanya diizinkan untuk akun admin terverifikasi ({ADMIN_EMAIL}).
+              </div>
 
               <button
-                type="submit"
+                type="button"
+                onClick={handleGoogleLogin}
                 disabled={authLoading}
-                className="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs tracking-wider rounded transition-colors cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs tracking-wider rounded transition-colors cursor-pointer disabled:opacity-50"
               >
-                {authLoading
-                  ? 'MEMPROSES...'
-                  : authStatus.setupRequired
-                  ? 'SIMPAN SANDI & MASUK DASHBOARD'
-                  : 'MASUK KE DASHBOARD'}
+                {authLoading ? 'MEMVERIFIKASI AKUN...' : 'MASUK DENGAN GOOGLE (ADMIN)'}
               </button>
-            </form>
+            </div>
           )}
 
           <div className="pt-3 border-t border-zinc-800 flex items-center justify-between text-xs">
@@ -341,9 +280,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Kembali ke Portofolio</span>
             </button>
-            <span className="text-[11px] text-zinc-500">
-              {authStatus?.envManaged ? 'Mode: ENV Passcode' : 'Mode: Local Vault'}
-            </span>
+            <span className="text-[11px] text-zinc-500">Cloud Database Sync</span>
           </div>
         </div>
       </div>
@@ -420,10 +357,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setAuthToken(null)}
+            onClick={() => void signOut(auth)}
             className="w-full flex items-center justify-between px-3 py-2 rounded text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
           >
-            <span>Kunci / Keluar</span>
+            <span>Keluar ({authUser.email?.split('@')[0]})</span>
             <LogOut className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -538,6 +475,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </label>
                     </div>
                   </div>
+                  <FieldInput
+                    label="URL / Path Foto Profil (bisa tempel tautan gambar langsung)"
+                    value={draft.profile.photoUrl}
+                    onChange={(v) =>
+                      updateDraft((p) => ({ ...p, profile: { ...p.profile, photoUrl: v } }))
+                    }
+                  />
                 </div>
 
                 {/* CV PDF Upload */}
@@ -620,6 +564,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       }}
                     />
                   </label>
+                  <FieldInput
+                    label="URL / Path Dokumen CV PDF (bisa tempel tautan PDF eksternal)"
+                    value={draft.profile.cvPdfUrl || ''}
+                    onChange={(v) =>
+                      updateDraft((p) => ({
+                        ...p,
+                        profile: {
+                          ...p.profile,
+                          cvPdfUrl: v,
+                          cvUpdatedAt: v ? p.profile.cvUpdatedAt || new Date().toISOString().slice(0, 10) : '',
+                        },
+                      }))
+                    }
+                  />
                 </div>
               </div>
 
@@ -877,6 +835,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </label>
                     </div>
                   </div>
+
+                  <FieldInput
+                    label="URL / Path Paper Makalah PDF (opsional, tempel URL langsung jika hosting statis)"
+                    value={activeProject.pdfUrl || ''}
+                    onChange={(v) => patchProject(selectedProjectIdx, { pdfUrl: v })}
+                  />
 
                   <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0c0d10] border border-zinc-800 rounded px-3.5 py-2.5 text-xs">
                     <span className="text-zinc-300 font-bold">Tipe Proyek / Modul Tampilan</span>
@@ -1205,6 +1169,49 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         }}
                       />
                     </label>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const created: GalleryItem = {
+                          id: `img-${Date.now()}`,
+                          mediaType: 'image',
+                          titleId: 'DOKUMENTASI FOTO BARU',
+                          titleEn: 'NEW PHOTO DOCUMENTATION',
+                          captionId: 'Keterangan foto dokumentasi riset atau kegiatan.',
+                          captionEn: 'Research activity or event photo documentation.',
+                          date: new Date().toISOString().slice(0, 10),
+                          imageUrl: '',
+                        };
+                        updateDraft((p) => ({ ...p, gallery: [created, ...p.gallery] }));
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-800 border border-zinc-700 text-zinc-200 hover:border-amber-400 font-bold text-xs rounded cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Foto URL</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const created: GalleryItem = {
+                          id: `vid-${Date.now()}`,
+                          mediaType: 'video',
+                          titleId: 'VIDEO DOKUMENTASI BARU',
+                          titleEn: 'NEW VIDEO DOCUMENTATION',
+                          captionId: 'Keterangan video demonstrasi atau uji alat.',
+                          captionEn: 'Prototype demonstration or testing video.',
+                          date: new Date().toISOString().slice(0, 10),
+                          imageUrl: '',
+                          videoUrl: '',
+                        };
+                        updateDraft((p) => ({ ...p, gallery: [created, ...p.gallery] }));
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-800 border border-zinc-700 text-zinc-200 hover:border-amber-400 font-bold text-xs rounded cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Video URL</span>
+                    </button>
                   </div>
                 </div>
 
@@ -1330,6 +1337,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         )}
 
                         <div className="space-y-2 text-xs">
+                          <FieldInput
+                            label={isVideo ? 'URL Cover Video (.jpg/.png/.webp)' : 'URL Foto (.jpg/.png/.webp)'}
+                            value={item.imageUrl || ''}
+                            onChange={(v) => patchGallery(idx, { imageUrl: v })}
+                          />
+                          {isVideo && (
+                            <FieldInput
+                              label="URL Video (.mp4/.webm)"
+                              value={item.videoUrl || ''}
+                              onChange={(v) => patchGallery(idx, { videoUrl: v })}
+                            />
+                          )}
                           <FieldInput
                             label="Tanggal / Label"
                             value={item.date}

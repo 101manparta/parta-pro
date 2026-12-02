@@ -133,14 +133,130 @@ function verifyAdminToken(token: string): boolean {
   }
 }
 
-function requireAdmin(req: Request, res: Response, next: NextFunction): void {
+const ADMIN_GOOGLE_EMAIL = 'manparta0101@gmail.com';
+
+const FIREBASE_PROJECT_ID: string = (() => {
+  try {
+    const cfgPath = path.resolve(ROOT_DIR, 'firebase-applet-config.json');
+    if (!fs.existsSync(cfgPath)) return '';
+    const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8')) as { projectId?: unknown };
+    return typeof parsed.projectId === 'string' ? parsed.projectId.trim() : '';
+  } catch {
+    return '';
+  }
+})();
+
+let cachedCerts: Record<string, string> = {};
+let certsExpiresAt = 0;
+let lastCertFetchAt = 0;
+
+async function getGoogleSecureTokenCerts(forceRefresh = false): Promise<Record<string, string>> {
+  const now = Date.now();
+  if (!forceRefresh && now < certsExpiresAt && Object.keys(cachedCerts).length > 0) {
+    return cachedCerts;
+  }
+  if (forceRefresh && now - lastCertFetchAt < 10_000) {
+    return cachedCerts;
+  }
+  lastCertFetchAt = now;
+  const res = await fetch(
+    'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com'
+  );
+  if (!res.ok) {
+    throw new Error(`Failed to fetch Google public keys (${res.status})`);
+  }
+  const json = (await res.json()) as Record<string, string>;
+  const cc = res.headers.get('cache-control') || '';
+  const maxAgeMatch = /max-age=(\d+)/i.exec(cc);
+  const maxAgeSec = maxAgeMatch ? Number(maxAgeMatch[1]) : 3600;
+  cachedCerts = json;
+  certsExpiresAt = now + Math.max(60, maxAgeSec) * 1000;
+  return cachedCerts;
+}
+
+async function verifyFirebaseAdminToken(token: string): Promise<boolean> {
+  if (!FIREBASE_PROJECT_ID) return false;
+  const parts = token.split('.');
+  if (parts.length !== 3) return false;
+  const [headerB64, payloadB64, sigB64] = parts;
+  if (!headerB64 || !payloadB64 || !sigB64) return false;
+
+  try {
+    const header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8')) as {
+      alg?: unknown;
+      kid?: unknown;
+    };
+    if (header.alg !== 'RS256' || typeof header.kid !== 'string' || !header.kid) {
+      return false;
+    }
+
+    let certs = await getGoogleSecureTokenCerts(false);
+    let certPem = certs[header.kid];
+    if (!certPem) {
+      certs = await getGoogleSecureTokenCerts(true);
+      certPem = certs[header.kid];
+    }
+    if (!certPem) return false;
+
+    const verifier = crypto.createVerify('RSA-SHA256');
+    verifier.update(`${headerB64}.${payloadB64}`);
+    verifier.end();
+    const signatureOk = verifier.verify(certPem, Buffer.from(sigB64, 'base64url'));
+    if (!signatureOk) return false;
+
+    const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as {
+      aud?: unknown;
+      iss?: unknown;
+      sub?: unknown;
+      exp?: unknown;
+      iat?: unknown;
+      auth_time?: unknown;
+      email?: unknown;
+      email_verified?: unknown;
+    };
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (payload.aud !== FIREBASE_PROJECT_ID) return false;
+    if (payload.iss !== `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`) return false;
+    if (typeof payload.sub !== 'string' || payload.sub.length < 1 || payload.sub.length > 128) {
+      return false;
+    }
+    if (typeof payload.exp !== 'number' || payload.exp <= nowSec) return false;
+    if (typeof payload.iat !== 'number' || payload.iat > nowSec + 300) return false;
+    if (typeof payload.auth_time !== 'number' || payload.auth_time > nowSec + 300) return false;
+    if (payload.email_verified !== true) return false;
+    if (
+      typeof payload.email !== 'string' ||
+      payload.email.toLowerCase() !== ADMIN_GOOGLE_EMAIL
+    ) {
+      return false;
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function requireAdmin(req: Request, res: Response, next: NextFunction): Promise<void> {
   const authHeader = req.headers.authorization || '';
   const match = /^Bearer\s+(.+)$/i.exec(authHeader);
-  if (!match || !verifyAdminToken(match[1].trim())) {
+  const token = match ? match[1].trim() : '';
+  if (!token) {
     res.status(401).json({ error: 'Unauthorized admin session.' });
     return;
   }
-  next();
+
+  try {
+    const ok = verifyAdminToken(token) || (await verifyFirebaseAdminToken(token));
+    if (!ok) {
+      res.status(401).json({ error: 'Unauthorized admin session.' });
+      return;
+    }
+    next();
+  } catch {
+    res.status(401).json({ error: 'Unauthorized admin session.' });
+  }
 }
 
 function checkRateLimit(req: Request, res: Response): boolean {

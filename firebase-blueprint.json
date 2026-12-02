@@ -1,0 +1,244 @@
+{
+  "entities": {
+    "PortfolioProfile": {
+      "title": "PortfolioProfile",
+      "description": "Public portfolio identity, bio quotes, banner text, and contact links managed exclusively by the verified admin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "handle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "domain": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "roleEn": { "type": "string", "maxLength": 200 },
+        "roleId": { "type": "string", "maxLength": 200 },
+        "location": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "github": { "type": "string", "maxLength": 300 },
+        "linkedin": { "type": "string", "maxLength": 300 },
+        "bannerTitleEn": { "type": "string", "maxLength": 240 },
+        "bannerTitleId": { "type": "string", "maxLength": 240 },
+        "bannerBodyEn": { "type": "string", "maxLength": 600 },
+        "bannerBodyId": { "type": "string", "maxLength": 600 },
+        "bioQuoteEn": { "type": "string", "maxLength": 320 },
+        "bioQuoteId": { "type": "string", "maxLength": 320 },
+        "photoUrl": { "type": "string", "maxLength": 600 },
+        "cvPdfUrl": { "type": "string", "maxLength": 600 },
+        "cvUpdatedAt": { "type": "string", "maxLength": 60 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "handle",
+        "domain",
+        "roleEn",
+        "roleId",
+        "location",
+        "email",
+        "github",
+        "linkedin",
+        "bannerTitleEn",
+        "bannerTitleId",
+        "bannerBodyEn",
+        "bannerBodyId",
+        "bioQuoteEn",
+        "bioQuoteId",
+        "photoUrl",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "Research hardware prototype or full-stack web architecture case study.",
+      "type": "object",
+      "properties": {
+        "index": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "projectType": { "type": "string", "enum": ["research", "fullstack"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "year": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "category": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 160 },
+        "awardEn": { "type": "string", "maxLength": 240 },
+        "awardId": { "type": "string", "maxLength": 240 },
+        "summaryEn": { "type": "string", "maxLength": 1500 },
+        "summaryId": { "type": "string", "maxLength": 1500 },
+        "impactEn": { "type": "string", "maxLength": 400 },
+        "impactId": { "type": "string", "maxLength": 400 },
+        "stack": { "type": "array", "description": "Up to 20 technology stack labels." },
+        "asciiDiagram": { "type": "array", "description": "Up to 25 lines of system flow ASCII art." },
+        "specBackend": { "type": "string", "maxLength": 600 },
+        "specDatabase": { "type": "string", "maxLength": 600 },
+        "specCache": { "type": "string", "maxLength": 600 },
+        "specLogic": { "type": "string", "maxLength": 600 },
+        "specSecurity": { "type": "string", "maxLength": 600 },
+        "pdfUrl": { "type": "string", "maxLength": 600 },
+        "pressUrl": { "type": "string", "maxLength": 600 },
+        "repoUrl": { "type": "string", "maxLength": 600 },
+        "liveUrl": { "type": "string", "maxLength": 600 },
+        "sortOrder": { "type": "number" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "index",
+        "projectType",
+        "title",
+        "year",
+        "category",
+        "role",
+        "summaryEn",
+        "summaryId",
+        "impactEn",
+        "impactId",
+        "stack",
+        "asciiDiagram",
+        "sortOrder",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "PortfolioGalleryItem": {
+      "title": "PortfolioGalleryItem",
+      "description": "Photo or video documentation item in the CRT media gallery.",
+      "type": "object",
+      "properties": {
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "titleId": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "captionEn": { "type": "string", "maxLength": 1000 },
+        "captionId": { "type": "string", "maxLength": 1000 },
+        "date": { "type": "string", "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "videoUrl": { "type": "string", "maxLength": 600 },
+        "sortOrder": { "type": "number" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "mediaType",
+        "titleEn",
+        "titleId",
+        "captionEn",
+        "captionId",
+        "date",
+        "sortOrder",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "PortfolioPressItem": {
+      "title": "PortfolioPressItem",
+      "description": "National and international press article reference.",
+      "type": "object",
+      "properties": {
+        "source": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "date": { "type": "string", "maxLength": 80 },
+        "badge": { "type": "string", "maxLength": 80 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "titleId": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "summaryEn": { "type": "string", "maxLength": 1000 },
+        "summaryId": { "type": "string", "maxLength": 1000 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "sortOrder": { "type": "number" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "source",
+        "date",
+        "badge",
+        "titleEn",
+        "titleId",
+        "summaryEn",
+        "summaryId",
+        "url",
+        "sortOrder",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "PortfolioSkillGroup": {
+      "title": "PortfolioSkillGroup",
+      "description": "Grouped technical competency matrix rows.",
+      "type": "object",
+      "properties": {
+        "group": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "items": { "type": "array", "description": "Up to 20 skill items with name, level (1-10), and years." },
+        "sortOrder": { "type": "number" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["group", "items", "sortOrder", "updatedBy", "updatedAt"]
+    },
+    "PortfolioExperienceItem": {
+      "title": "PortfolioExperienceItem",
+      "description": "Award or leadership experience entry.",
+      "type": "object",
+      "properties": {
+        "period": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "company": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "location": { "type": "string", "maxLength": 160 },
+        "highlightsEn": { "type": "array", "description": "Up to 20 English highlights." },
+        "highlightsId": { "type": "array", "description": "Up to 20 Indonesian highlights." },
+        "sortOrder": { "type": "number" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "period",
+        "role",
+        "company",
+        "location",
+        "highlightsEn",
+        "highlightsId",
+        "sortOrder",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Authorized portfolio administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/portfolio_meta/profile": {
+      "schema": { "$ref": "#/entities/PortfolioProfile" },
+      "description": "Singleton public portfolio profile document."
+    },
+    "/portfolio_projects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Portfolio research & full-stack web architecture case studies."
+    },
+    "/portfolio_gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/PortfolioGalleryItem" },
+      "description": "Portfolio gallery photos and videos."
+    },
+    "/portfolio_press/{pressId}": {
+      "schema": { "$ref": "#/entities/PortfolioPressItem" },
+      "description": "Press news links and summaries."
+    },
+    "/portfolio_skills/{skillId}": {
+      "schema": { "$ref": "#/entities/PortfolioSkillGroup" },
+      "description": "Grouped technical skill levels."
+    },
+    "/portfolio_experiences/{expId}": {
+      "schema": { "$ref": "#/entities/PortfolioExperienceItem" },
+      "description": "Awards and experience entries."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Authorized admin UIDs allowed to manage portfolio collections."
+    }
+  }
+}
