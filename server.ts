@@ -35,13 +35,21 @@ interface RateRecord {
 
 const authAttempts = new Map<string, RateRecord>();
 
+function getDefaultBuiltInIds(): string[] {
+  return DEFAULT_PORTFOLIO_DATA.gallery.map((g) => g.id);
+}
+
 function ensureDirectories(): void {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
   if (!fs.existsSync(PORTFOLIO_FILE)) {
+    const initial: PortfolioPayload = {
+      ...DEFAULT_PORTFOLIO_DATA,
+      syncedBuiltInIds: getDefaultBuiltInIds(),
+    };
     fs.writeFileSync(
       PORTFOLIO_FILE,
-      JSON.stringify(DEFAULT_PORTFOLIO_DATA, null, 2),
+      JSON.stringify(initial, null, 2),
       'utf8'
     );
   }
@@ -222,12 +230,50 @@ function readPortfolio(): PortfolioPayload {
     if (!validatePortfolioPayload(parsed)) {
       return DEFAULT_PORTFOLIO_DATA;
     }
-    const patchedGallery = parsed.gallery.map((item) =>
-      item.id === 'aladin-rabies-video-demo' && !item.imageUrl
-        ? { ...item, imageUrl: '/assets/aistudio/IMG_1944_cover.jpg' }
-        : item
+
+    let changed = false;
+    const syncedSet = new Set<string>(
+      Array.isArray(parsed.syncedBuiltInIds)
+        ? parsed.syncedBuiltInIds
+        : parsed.gallery.map((g) => g.id)
     );
-    return { ...parsed, gallery: patchedGallery };
+
+    const nextGallery = parsed.gallery.map((item) => {
+      if (item.id === 'aladin-rabies-video-demo' && !item.imageUrl) {
+        changed = true;
+        return { ...item, imageUrl: '/assets/aistudio/IMG_1944_cover.jpg' };
+      }
+      return item;
+    });
+
+    for (const builtin of DEFAULT_PORTFOLIO_DATA.gallery) {
+      const alreadyExists = nextGallery.some((g) => g.id === builtin.id);
+      if (!syncedSet.has(builtin.id) && !alreadyExists) {
+        const portraitIdx = nextGallery.findIndex((g) => g.id === 'portrait-formal');
+        if (portraitIdx >= 0) {
+          nextGallery.splice(portraitIdx, 0, builtin);
+        } else {
+          nextGallery.push(builtin);
+        }
+        changed = true;
+      }
+      if (!syncedSet.has(builtin.id)) {
+        syncedSet.add(builtin.id);
+        changed = true;
+      }
+    }
+
+    const result: PortfolioPayload = {
+      ...parsed,
+      gallery: nextGallery,
+      syncedBuiltInIds: Array.from(syncedSet),
+    };
+
+    if (changed) {
+      writePortfolioAtomic(result);
+    }
+
+    return result;
   } catch {
     return DEFAULT_PORTFOLIO_DATA;
   }
@@ -405,13 +451,27 @@ async function startServer(): Promise<void> {
       });
       return;
     }
-    writePortfolioAtomic(req.body);
-    res.json({ ok: true, portfolio: req.body });
+    const mergedSynced = Array.from(
+      new Set([
+        ...(Array.isArray(req.body.syncedBuiltInIds) ? req.body.syncedBuiltInIds : []),
+        ...getDefaultBuiltInIds(),
+      ])
+    );
+    const nextPayload: PortfolioPayload = {
+      ...req.body,
+      syncedBuiltInIds: mergedSynced,
+    };
+    writePortfolioAtomic(nextPayload);
+    res.json({ ok: true, portfolio: nextPayload });
   });
 
   app.post('/api/portfolio/reset', requireAdmin, (_req, res) => {
-    writePortfolioAtomic(DEFAULT_PORTFOLIO_DATA);
-    res.json({ ok: true, portfolio: DEFAULT_PORTFOLIO_DATA });
+    const resetPayload: PortfolioPayload = {
+      ...DEFAULT_PORTFOLIO_DATA,
+      syncedBuiltInIds: getDefaultBuiltInIds(),
+    };
+    writePortfolioAtomic(resetPayload);
+    res.json({ ok: true, portfolio: resetPayload });
   });
 
   app.post(

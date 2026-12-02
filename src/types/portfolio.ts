@@ -103,6 +103,7 @@ export interface PortfolioPayload {
   press: PressItem[];
   skills: SkillGroup[];
   experiences: ExperienceItem[];
+  syncedBuiltInIds?: string[];
 }
 
 export interface AsciiCell {
