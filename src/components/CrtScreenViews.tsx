@@ -57,7 +57,11 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
       </div>
 
       {/* Horizontal selector row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+      <div
+        className={`grid grid-cols-2 gap-1.5 ${
+          projects.length >= 5 ? 'sm:grid-cols-3 lg:grid-cols-5' : 'sm:grid-cols-4'
+        }`}
+      >
         {projects.map((proj, idx) => {
           const active = idx === safeIndex;
           return (
@@ -689,10 +693,28 @@ export const ContactOverlay: React.FC<{
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs border border-[var(--crt-muted)] p-3 bg-[var(--crt-surface)]/40">
-          <div className="space-y-0.5">
+          <div className="space-y-1 min-w-0">
             <div>EMAIL: {profile.email}</div>
-            <div className="text-[var(--crt-dim)]">
-              {profile.github} · {profile.linkedin}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[var(--crt-dim)]">
+              <a
+                href={profile.github.startsWith('http') ? profile.github : `https://${profile.github}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 hover:text-[var(--crt-bright)] underline underline-offset-4"
+              >
+                <span>GITHUB</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </a>
+              <span>·</span>
+              <a
+                href={profile.linkedin.startsWith('http') ? profile.linkedin : `https://${profile.linkedin}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 hover:text-[var(--crt-bright)] underline underline-offset-4"
+              >
+                <span>LINKEDIN</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </a>
             </div>
           </div>
           <button

@@ -36,7 +36,10 @@ interface RateRecord {
 const authAttempts = new Map<string, RateRecord>();
 
 function getDefaultBuiltInIds(): string[] {
-  return DEFAULT_PORTFOLIO_DATA.gallery.map((g) => g.id);
+  return [
+    ...DEFAULT_PORTFOLIO_DATA.gallery.map((g) => g.id),
+    ...DEFAULT_PORTFOLIO_DATA.projects.map((p) => `proj:${p.id}`),
+  ];
 }
 
 function ensureDirectories(): void {
@@ -235,8 +238,25 @@ function readPortfolio(): PortfolioPayload {
     const syncedSet = new Set<string>(
       Array.isArray(parsed.syncedBuiltInIds)
         ? parsed.syncedBuiltInIds
-        : parsed.gallery.map((g) => g.id)
+        : [
+            ...parsed.gallery.map((g) => g.id),
+            ...parsed.projects.map((p) => `proj:${p.id}`),
+          ]
     );
+
+    const nextProfile = { ...parsed.profile };
+    if (nextProfile.email === 'iotparta@gmail.com') {
+      nextProfile.email = DEFAULT_PORTFOLIO_DATA.profile.email;
+      changed = true;
+    }
+    if (nextProfile.github === 'github.com/partayasa') {
+      nextProfile.github = DEFAULT_PORTFOLIO_DATA.profile.github;
+      changed = true;
+    }
+    if (nextProfile.linkedin === 'linkedin.com/in/nyoman-parta-yasa') {
+      nextProfile.linkedin = DEFAULT_PORTFOLIO_DATA.profile.linkedin;
+      changed = true;
+    }
 
     const nextGallery = parsed.gallery.map((item) => {
       if (item.id === 'aladin-rabies-video-demo' && !item.imageUrl) {
@@ -263,8 +283,33 @@ function readPortfolio(): PortfolioPayload {
       }
     }
 
+    const nextProjects = parsed.projects.map((p) => ({ ...p }));
+    for (const builtinProj of DEFAULT_PORTFOLIO_DATA.projects) {
+      const key = `proj:${builtinProj.id}`;
+      const alreadyExists = nextProjects.some((p) => p.id === builtinProj.id);
+      if (!syncedSet.has(key) && !alreadyExists) {
+        const binIdx = nextProjects.findIndex((p) => p.id === 'binary-matrix');
+        if (binIdx >= 0) {
+          nextProjects.splice(binIdx, 0, builtinProj);
+          const updatedBin = nextProjects.find((p) => p.id === 'binary-matrix');
+          if (updatedBin && updatedBin.index === '04') {
+            updatedBin.index = '05';
+          }
+        } else {
+          nextProjects.push(builtinProj);
+        }
+        changed = true;
+      }
+      if (!syncedSet.has(key)) {
+        syncedSet.add(key);
+        changed = true;
+      }
+    }
+
     const result: PortfolioPayload = {
       ...parsed,
+      profile: nextProfile,
+      projects: nextProjects,
       gallery: nextGallery,
       syncedBuiltInIds: Array.from(syncedSet),
     };

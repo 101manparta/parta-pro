@@ -226,6 +226,12 @@ export default function App() {
         setCliFeedback('OPENED JUARA 3 OPSI 2022: ALADIN RABIES (FTR).');
         return;
       }
+      if (head === 'hemoscan' || head === 'anemia' || head === 'esp32' || head === 'hb') {
+        setSection('projects');
+        setProjectIndex(Math.min(3, Math.max(0, portfolio.projects.length - 1)));
+        setCliFeedback('OPENED RESEARCH PPT PDF: HEMOSCAN (ESP32-CAM & MLX90614).');
+        return;
+      }
       if (head === 'gallery' || head === 'galeri' || head === 'foto' || head === 'video' || head === '3') {
         setSection('gallery');
         setGalleryTab('gallery');

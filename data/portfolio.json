@@ -6,9 +6,9 @@
     "roleEn": "INTERNATIONAL GOLD MEDALIST · IOT & APPLIED ENGINEERING",
     "roleId": "PERAIH EMAS INTERNASIONAL · REKAYASA IOT & FISIKA TERAPAN",
     "location": "BALI, INDONESIA",
-    "email": "iotparta@gmail.com",
-    "github": "github.com/partayasa",
-    "linkedin": "linkedin.com/in/nyoman-parta-yasa",
+    "email": "manparta0101@gmail.com",
+    "github": "https://github.com/101manparta",
+    "linkedin": "https://www.linkedin.com/in/manparta01x0/",
     "bannerTitleEn": "GOLD MEDAL YIC MALAYSIA · 1ST PLACE NASFIA (BTT) · 3RD PLACE OPSI (FTR)",
     "bannerTitleId": "MEDALI EMAS YIC MALAYSIA · JUARA 1 NASFIA (BTT) · JUARA 3 OPSI (FTR)",
     "bannerBodyEn": "BUILDING PORTABLE DIAGNOSTIC HARDWARE, EMBEDDED IOT TELEMETRY & APPLIED PHYSICS SYSTEMS. USE ARROWS OR KEYS [1-6] TO EXPLORE RESEARCH, GALLERY & PRESS.",
@@ -102,8 +102,35 @@
       "pdfUrl": "/assets/aistudio/FTR_Fisika_Terapan_dan_Rekayasa_2022_FTR122035__1__317950df.pdf"
     },
     {
-      "id": "binary-matrix",
+      "id": "hemoscan-esp32cam",
       "index": "04",
+      "title": "HEMOSCAN (ESP32-CAM)",
+      "year": "2025",
+      "category": "ML & BIOMEDICAL IOT (UNBI)",
+      "role": "PENELITI · S1 TLM UNBI (231061003)",
+      "awardEn": "RESEARCH PRESENTATION (PPT PDF) — UNIVERSITAS BALI INTERNASIONAL",
+      "awardId": "PRESENTASI RISET (PPT PDF) — UNIVERSITAS BALI INTERNASIONAL",
+      "summaryEn": "Non-invasive hemoglobin estimation prototype (\"HemoScan\") combining ESP32-CAM conjunctiva imaging, MLX90614 infrared peripheral temperature, RGB/HSV/GLCM feature extraction, and Random Forest / XGBoost models validated against Hematology Analyzer for early anemia screening in 3T areas.",
+      "summaryId": "Prototipe alat estimasi hemoglobin non-invasif (\"HemoScan\") berbasis ESP32-CAM (citra konjungtiva) dan sensor suhu MLX90614 dengan ekstraksi fitur RGB/HSV/GLCM serta model Random Forest & XGBoost untuk skrining awal anemia di wilayah 3T (Puskesmas Rendang & Singaraja).",
+      "impactEn": "NON-INVASIVE HB SCREENING · R&D VALIDATION VS HEMATOLOGY ANALYZER",
+      "impactId": "SKRINING HB NON-INVASIF · VALIDASI R&D TERHADAP HEMATOLOGY ANALYZER",
+      "stack": [
+        "ESP32-CAM (OV2640)",
+        "MLX90614 IR",
+        "Random Forest",
+        "XGBoost",
+        "OLED 0.96\""
+      ],
+      "asciiDiagram": [
+        "  [ ESP32-CAM CITRA ] ──▶ [ ROI + RGB/HSV/GLCM ] ──┐",
+        "                                                   ├──▶ [ RF / XGBOOST ] ──▶ [ OLED 0.96\" ]",
+        "  [ MLX90614 IR ] ──────▶ [ SUHU PERIFER ] ────────┘      (VALIDASI HEMATOLOGY ANALYZER)"
+      ],
+      "pdfUrl": "/assets/aistudio/PPT-231061003-_PARTA-_PENELITIAN1_5097c74b.pdf"
+    },
+    {
+      "id": "binary-matrix",
+      "index": "05",
       "title": "BINARY CRT ENGINE",
       "year": "2026",
       "category": "CREATIVE WEB ENGINEERING",
@@ -336,5 +363,19 @@
         "Membangun alat uji kekeruhan & gas amonia berbasis Arduino Nano, sensor LDR, LED 8mm, dan MQ-135/137 dengan akurasi 85% (40 sampel)."
       ]
     }
+  ],
+  "syncedBuiltInIds": [
+    "aladin-rabies-video-demo",
+    "puspresnas-yic-2023",
+    "puspresnas-patik-poster",
+    "puspresnas-yic-dokumentasi",
+    "imatelki-ketua-pelaksana",
+    "imatelki-research-anemia",
+    "portrait-formal",
+    "proj:predic-yic",
+    "proj:smart-lanisara",
+    "proj:aladin-rabies",
+    "proj:binary-matrix",
+    "proj:hemoscan-esp32cam"
   ]
 }
