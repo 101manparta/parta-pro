@@ -170,6 +170,26 @@
       "imageUrl": "/assets/aistudio/image_2319718d.png"
     },
     {
+      "id": "imatelki-ketua-pelaksana",
+      "mediaType": "image",
+      "titleEn": "CHIEF EXECUTIVE — RESEARCH TEAM DPW IMATELKI BALI (VOL. XIII)",
+      "titleId": "KETUA PELAKSANA TIM RISET — DPW IMATELKI BALI (JILID XIII)",
+      "captionEn": "I Nyoman Parta Yasa serving as Chief Executive (Ketua Pelaksana) of the Research Team at Dewan Pengurus Wilayah Ikatan/Himpunan Mahasiswa Teknologi Laboratorium Medik Indonesia (DPW IMATELKI Bali, Volume XIII).",
+      "captionId": "I Nyoman Parta Yasa bertugas sebagai Ketua Pelaksana Tim Riset pada Dewan Pengurus Wilayah Himpunan/Ikatan Mahasiswa Teknologi Laboratorium Medik Indonesia (DPW IMATELKI Bali Jilid XIII).",
+      "date": "IMATELKI BALI · JILID XIII",
+      "imageUrl": "/assets/aistudio/image_50bce964.png"
+    },
+    {
+      "id": "imatelki-research-anemia",
+      "mediaType": "image",
+      "titleEn": "IMATELKI RESEARCH POSTER — NON-INVASIVE RGB HEMOGLOBIN SCREENER",
+      "titleId": "POSTER RISET IMATELKI — SKRINING HEMOGLOBIN NON-INVASIF SENSOR RGB",
+      "captionEn": "Scientific research poster by DPW IMATELKI Bali (Vol. XIII): Non-invasive hemoglobin screening device using mucosal RGB sensor (TCS34725) & multivariable regression (R² = 0.92 across 30 subjects in Buleleng-Bali) for early anemia detection in 3T areas.",
+      "captionId": "Poster riset DPW IMATELKI Bali (Jilid XIII): Inovasi alat skrining hemoglobin non-invasif berbasis sensor RGB (TCS34725) pada mukosa dengan regresi linear multivariat (R² = 0,92 pada 30 responden di Buleleng-Bali) untuk deteksi dini anemia di wilayah 3T.",
+      "date": "IMATELKI RESEARCH · JILID XIII",
+      "imageUrl": "/assets/aistudio/image_53b9fc9b.png"
+    },
+    {
       "id": "portrait-formal",
       "mediaType": "image",
       "titleEn": "RESEARCHER STUDIO PORTRAIT",
