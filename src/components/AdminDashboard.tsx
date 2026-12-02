@@ -356,7 +356,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const navTabs: { id: AdminTab; num: string; label: string; icon: React.ReactNode }[] = [
     { id: 'profile', num: '01', label: 'Profil, Foto & CV', icon: <User className="w-4 h-4" /> },
-    { id: 'projects', num: '02', label: 'Riset, Karya & PDF', icon: <FolderKanban className="w-4 h-4" /> },
+    { id: 'projects', num: '02', label: 'Riset, Full-Stack & PDF', icon: <FolderKanban className="w-4 h-4" /> },
     { id: 'gallery', num: '03', label: 'Galeri & Berita', icon: <ImageIcon className="w-4 h-4" /> },
     { id: 'skills', num: '04', label: 'Keahlian Teknis', icon: <Cpu className="w-4 h-4" /> },
     { id: 'experiences', num: '05', label: 'Prestasi & Riwayat', icon: <Award className="w-4 h-4" /> },
@@ -732,7 +732,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="lg:col-span-4 bg-[#14161b] border border-zinc-800 rounded-lg p-4 space-y-3 h-fit">
                 <div className="flex items-center justify-between">
                   <h2 className="text-xs font-bold uppercase tracking-wider text-amber-400">
-                    Daftar Riset ({draft.projects.length})
+                    Daftar Karya ({draft.projects.length})
                   </h2>
                   <button
                     type="button"
@@ -742,19 +742,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       const created: ProjectItem = {
                         id: `project-${Date.now()}`,
                         index: num,
-                        title: 'KARYA RISET BARU',
+                        projectType: 'research',
+                        title: 'KARYA BARU',
                         year: String(new Date().getFullYear()),
-                        category: 'IOT / REKAYASA',
-                        role: 'LEAD RESEARCHER',
+                        category: 'IOT / FULL-STACK',
+                        role: 'LEAD ENGINEER',
                         awardId: '',
                         awardEn: '',
-                        summaryId: 'Ringkasan penelitian dalam Bahasa Indonesia.',
-                        summaryEn: 'Research summary in English.',
-                        impactId: 'HASIL PENGUJIAN',
-                        impactEn: 'VALIDATION RESULT',
-                        stack: ['Arduino', 'Sensor', 'IoT'],
-                        asciiDiagram: ['  [ SENSOR ] ──▶ [ MCU ] ──▶ [ OUTPUT ]'],
+                        summaryId: 'Ringkasan sistem atau penelitian dalam Bahasa Indonesia.',
+                        summaryEn: 'System architecture or research summary in English.',
+                        impactId: 'HASIL PENGUJIAN & ARSITEKTUR',
+                        impactEn: 'VALIDATION & ARCHITECTURE RESULT',
+                        stack: ['TypeScript', 'Node.js', 'Database'],
+                        asciiDiagram: ['  [ CLIENT ] ──▶ [ API + SECURITY ] ──▶ [ DATABASE ]'],
                         pdfUrl: '',
+                        liveUrl: '',
                       };
                       updateDraft((p) => ({ ...p, projects: [...p.projects, created] }));
                       setSelectedProjectIdx(nextIdx);
@@ -785,7 +787,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <span className="text-[10px] text-zinc-500 shrink-0 ml-2">{proj.year}</span>
                       </div>
                       <div className="text-[10px] text-zinc-400 truncate mt-0.5">
-                        {proj.pdfUrl ? 'PDF Terpasang' : 'Tanpa PDF'}
+                        {proj.projectType === 'fullstack' ? 'FULL-STACK' : 'RISET & IOT'} ·{' '}
+                        {proj.liveUrl
+                          ? 'Live Web'
+                          : proj.pdfUrl
+                          ? 'PDF Terpasang'
+                          : 'Tanpa PDF/Live'}
                       </div>
                     </button>
                   ))}
@@ -871,6 +878,45 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
                   </div>
 
+                  <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0c0d10] border border-zinc-800 rounded px-3.5 py-2.5 text-xs">
+                    <span className="text-zinc-300 font-bold">Tipe Proyek / Modul Tampilan</span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => patchProject(selectedProjectIdx, { projectType: 'research' })}
+                        className={`px-3 py-1 rounded border text-[11px] font-bold cursor-pointer ${
+                          activeProject.projectType !== 'fullstack'
+                            ? 'bg-amber-500 text-zinc-950 border-amber-500'
+                            : 'border-zinc-700 text-zinc-300 hover:border-zinc-500'
+                        }`}
+                      >
+                        Riset &amp; IoT
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          patchProject(selectedProjectIdx, {
+                            projectType: 'fullstack',
+                            engineeringSpec: activeProject.engineeringSpec || {
+                              backend: '',
+                              database: '',
+                              cache: '',
+                              logic: '',
+                              security: '',
+                            },
+                          })
+                        }
+                        className={`px-3 py-1 rounded border text-[11px] font-bold cursor-pointer ${
+                          activeProject.projectType === 'fullstack'
+                            ? 'bg-amber-500 text-zinc-950 border-amber-500'
+                            : 'border-zinc-700 text-zinc-300 hover:border-zinc-500'
+                        }`}
+                      >
+                        Full-Stack &amp; Backend
+                      </button>
+                    </div>
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <FieldInput
                       label="Nomor Urut (misal 01)"
@@ -910,12 +956,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       }
                     />
                     <FieldInput
-                      label="Penghargaan (ID)"
+                      label="Penghargaan / Sub-judul (ID)"
                       value={activeProject.awardId || ''}
                       onChange={(v) => patchProject(selectedProjectIdx, { awardId: v })}
                     />
                     <FieldInput
-                      label="Award Badge (EN)"
+                      label="Award Badge / Subtitle (EN)"
                       value={activeProject.awardEn || ''}
                       onChange={(v) => patchProject(selectedProjectIdx, { awardEn: v })}
                     />
@@ -940,19 +986,112 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       onChange={(v) => patchProject(selectedProjectIdx, { impactEn: v })}
                     />
                     <FieldInput
+                      label="Tautan Live Web (Vercel / Production URL)"
+                      value={activeProject.liveUrl || ''}
+                      onChange={(v) => patchProject(selectedProjectIdx, { liveUrl: v })}
+                    />
+                    <FieldInput
                       label="Tautan Berita (Press URL)"
                       value={activeProject.pressUrl || ''}
                       onChange={(v) => patchProject(selectedProjectIdx, { pressUrl: v })}
                     />
                     <FieldInput
-                      label="Tautan Repo / Demo"
+                      label="Tautan Repo / Source Code"
                       value={activeProject.repoUrl || ''}
                       onChange={(v) => patchProject(selectedProjectIdx, { repoUrl: v })}
                     />
                   </div>
 
+                  {(activeProject.projectType === 'fullstack' || activeProject.engineeringSpec) && (
+                    <div className="p-4 bg-[#0c0d10] border border-zinc-800 rounded space-y-3 text-xs">
+                      <div className="text-xs font-bold text-amber-400">
+                        Spesifikasi Arsitektur Full-Stack (Backend, Database, Cache, Logic &amp; Security)
+                      </div>
+                      <FieldTextarea
+                        label="Backend & API"
+                        rows={2}
+                        value={activeProject.engineeringSpec?.backend || ''}
+                        onChange={(v) =>
+                          patchProject(selectedProjectIdx, {
+                            engineeringSpec: {
+                              backend: v,
+                              database: activeProject.engineeringSpec?.database || '',
+                              cache: activeProject.engineeringSpec?.cache || '',
+                              logic: activeProject.engineeringSpec?.logic || '',
+                              security: activeProject.engineeringSpec?.security || '',
+                            },
+                          })
+                        }
+                      />
+                      <FieldTextarea
+                        label="Database & Skema"
+                        rows={2}
+                        value={activeProject.engineeringSpec?.database || ''}
+                        onChange={(v) =>
+                          patchProject(selectedProjectIdx, {
+                            engineeringSpec: {
+                              backend: activeProject.engineeringSpec?.backend || '',
+                              database: v,
+                              cache: activeProject.engineeringSpec?.cache || '',
+                              logic: activeProject.engineeringSpec?.logic || '',
+                              security: activeProject.engineeringSpec?.security || '',
+                            },
+                          })
+                        }
+                      />
+                      <FieldTextarea
+                        label="Cache & Performa"
+                        rows={2}
+                        value={activeProject.engineeringSpec?.cache || ''}
+                        onChange={(v) =>
+                          patchProject(selectedProjectIdx, {
+                            engineeringSpec: {
+                              backend: activeProject.engineeringSpec?.backend || '',
+                              database: activeProject.engineeringSpec?.database || '',
+                              cache: v,
+                              logic: activeProject.engineeringSpec?.logic || '',
+                              security: activeProject.engineeringSpec?.security || '',
+                            },
+                          })
+                        }
+                      />
+                      <FieldTextarea
+                        label="Logika Bisnis & State"
+                        rows={2}
+                        value={activeProject.engineeringSpec?.logic || ''}
+                        onChange={(v) =>
+                          patchProject(selectedProjectIdx, {
+                            engineeringSpec: {
+                              backend: activeProject.engineeringSpec?.backend || '',
+                              database: activeProject.engineeringSpec?.database || '',
+                              cache: activeProject.engineeringSpec?.cache || '',
+                              logic: v,
+                              security: activeProject.engineeringSpec?.security || '',
+                            },
+                          })
+                        }
+                      />
+                      <FieldTextarea
+                        label="Keamanan / Security"
+                        rows={2}
+                        value={activeProject.engineeringSpec?.security || ''}
+                        onChange={(v) =>
+                          patchProject(selectedProjectIdx, {
+                            engineeringSpec: {
+                              backend: activeProject.engineeringSpec?.backend || '',
+                              database: activeProject.engineeringSpec?.database || '',
+                              cache: activeProject.engineeringSpec?.cache || '',
+                              logic: activeProject.engineeringSpec?.logic || '',
+                              security: v,
+                            },
+                          })
+                        }
+                      />
+                    </div>
+                  )}
+
                   <FieldTextarea
-                    label="Diagram Alur Hardware ASCII (1 baris per baris diagram)"
+                    label="Diagram Alur Sistem ASCII (1 baris per baris diagram)"
                     rows={4}
                     value={activeProject.asciiDiagram.join('\n')}
                     onChange={(v) =>

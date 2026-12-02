@@ -288,15 +288,19 @@ function readPortfolio(): PortfolioPayload {
       const key = `proj:${builtinProj.id}`;
       const alreadyExists = nextProjects.some((p) => p.id === builtinProj.id);
       if (!syncedSet.has(key) && !alreadyExists) {
-        const binIdx = nextProjects.findIndex((p) => p.id === 'binary-matrix');
-        if (binIdx >= 0) {
-          nextProjects.splice(binIdx, 0, builtinProj);
-          const updatedBin = nextProjects.find((p) => p.id === 'binary-matrix');
-          if (updatedBin && updatedBin.index === '04') {
-            updatedBin.index = '05';
-          }
-        } else {
+        if (builtinProj.projectType === 'fullstack') {
           nextProjects.push(builtinProj);
+        } else {
+          const binIdx = nextProjects.findIndex((p) => p.id === 'binary-matrix');
+          if (binIdx >= 0) {
+            nextProjects.splice(binIdx, 0, builtinProj);
+            const updatedBin = nextProjects.find((p) => p.id === 'binary-matrix');
+            if (updatedBin && updatedBin.index === '04') {
+              updatedBin.index = '05';
+            }
+          } else {
+            nextProjects.push(builtinProj);
+          }
         }
         changed = true;
       }
@@ -306,11 +310,29 @@ function readPortfolio(): PortfolioPayload {
       }
     }
 
+    const upgradedSoftwareSkill = DEFAULT_PORTFOLIO_DATA.skills.find(
+      (g) => g.group === 'SOFTWARE, FULL-STACK & SECURITY ENGINEERING'
+    );
+    const hasUpgradedSkill = parsed.skills.some(
+      (g) => g.group === 'SOFTWARE, FULL-STACK & SECURITY ENGINEERING'
+    );
+    const nextSkills =
+      upgradedSoftwareSkill && !hasUpgradedSkill
+        ? parsed.skills.map((grp) => {
+            if (grp.group === 'SOFTWARE & WEB ENGINEERING') {
+              changed = true;
+              return upgradedSoftwareSkill;
+            }
+            return grp;
+          })
+        : parsed.skills;
+
     const result: PortfolioPayload = {
       ...parsed,
       profile: nextProfile,
       projects: nextProjects,
       gallery: nextGallery,
+      skills: nextSkills,
       syncedBuiltInIds: Array.from(syncedSet),
     };
 

@@ -32,7 +32,7 @@ const NAV_ITEMS: {
   labelId: string;
 }[] = [
   { id: 'portrait', num: '1', labelEn: 'BINARY PORTRAIT', labelId: 'POTRET BINER' },
-  { id: 'projects', num: '2', labelEn: 'RESEARCH & WORKS', labelId: 'RISET & KARYA' },
+  { id: 'projects', num: '2', labelEn: 'RESEARCH & FULL-STACK', labelId: 'RISET & FULL-STACK' },
   { id: 'gallery', num: '3', labelEn: 'GALLERY & PRESS', labelId: 'GALERI & BERITA' },
   { id: 'skills', num: '4', labelEn: 'TECH STACK', labelId: 'KEAHLIAN TEKNIS' },
   { id: 'experience', num: '5', labelEn: 'AWARDS & CV', labelId: 'PRESTASI & CV' },
@@ -87,6 +87,7 @@ export default function App() {
   const [portfolio, setPortfolio] = useState<PortfolioPayload>(DEFAULT_PORTFOLIO_DATA);
 
   const [section, setSection] = useState<PortfolioSection>('portrait');
+  const [projectTab, setProjectTab] = useState<'research' | 'fullstack'>('research');
   const [projectIndex, setProjectIndex] = useState(0);
   const [theme, setTheme] = useState<CrtTheme>('amber');
   const [portraitMode, setPortraitMode] = useState<PortraitMode>('binary');
@@ -105,7 +106,7 @@ export default function App() {
 
   const [cliInput, setCliInput] = useState('');
   const [cliFeedback, setCliFeedback] = useState<string>(
-    'COBA PERINTAH: "yic", "nasfia", "opsi", "galeri", "berita", "binary", "help".'
+    'COBA PERINTAH: "web", "aidiagno", "voltara", "almos", "mk", "mlb", "yic", "help".'
   );
   const [cliHistory, setCliHistory] = useState<string[]>([]);
   const [historyCursor, setHistoryCursor] = useState<number>(-1);
@@ -203,33 +204,91 @@ export default function App() {
         setCliFeedback('PORTRAIT SPLIT COMPARE ENABLED (MOVE POINTER OVER CANVAS).');
         return;
       }
+      const researchList = portfolio.projects.filter((p) => p.projectType !== 'fullstack');
+      const fullstackList = portfolio.projects.filter((p) => p.projectType === 'fullstack');
+
       if (head === 'projects' || head === 'works' || head === 'riset' || head === '2') {
         setSection('projects');
-        setCliFeedback(`LOADED ${portfolio.projects.length} RESEARCH & ENGINEERING WORKS.`);
+        setCliFeedback(`LOADED ${portfolio.projects.length} RESEARCH & FULL-STACK WORKS.`);
+        return;
+      }
+      if (head === 'web' || head === 'fullstack' || head === 'backend' || head === 'apps') {
+        setSection('projects');
+        setProjectTab('fullstack');
+        setProjectIndex(0);
+        setCliFeedback(`OPENED FULL-STACK & BACKEND SYSTEMS (${fullstackList.length} APPS).`);
         return;
       }
       if (head === 'yic' || head === 'predic' || head === 'malaysia') {
+        const idx = Math.max(0, researchList.findIndex((p) => p.id === 'predic-yic'));
         setSection('projects');
-        setProjectIndex(0);
+        setProjectTab('research');
+        setProjectIndex(idx);
         setCliFeedback('OPENED GOLD MEDAL YIC 2023 MALAYSIA: PREDIC.');
         return;
       }
       if (head === 'nasfia' || head === 'lanisara') {
+        const idx = Math.max(0, researchList.findIndex((p) => p.id === 'smart-lanisara'));
         setSection('projects');
-        setProjectIndex(Math.min(1, Math.max(0, portfolio.projects.length - 1)));
+        setProjectTab('research');
+        setProjectIndex(idx);
         setCliFeedback('OPENED JUARA 1 NASFIA 2022: SMART LANISARA (BTT).');
         return;
       }
       if (head === 'opsi' || head === 'aladin') {
+        const idx = Math.max(0, researchList.findIndex((p) => p.id === 'aladin-rabies'));
         setSection('projects');
-        setProjectIndex(Math.min(2, Math.max(0, portfolio.projects.length - 1)));
+        setProjectTab('research');
+        setProjectIndex(idx);
         setCliFeedback('OPENED JUARA 3 OPSI 2022: ALADIN RABIES (FTR).');
         return;
       }
       if (head === 'hemoscan' || head === 'anemia' || head === 'esp32' || head === 'hb') {
+        const idx = Math.max(0, researchList.findIndex((p) => p.id === 'hemoscan-esp32cam'));
         setSection('projects');
-        setProjectIndex(Math.min(3, Math.max(0, portfolio.projects.length - 1)));
+        setProjectTab('research');
+        setProjectIndex(idx);
         setCliFeedback('OPENED RESEARCH PPT PDF: HEMOSCAN (ESP32-CAM & MLX90614).');
+        return;
+      }
+      if (head === 'aidiagno' || head === 'diagno' || head === 'lis') {
+        const idx = Math.max(0, fullstackList.findIndex((p) => p.id === 'aidiagno-smart-lis'));
+        setSection('projects');
+        setProjectTab('fullstack');
+        setProjectIndex(idx);
+        setCliFeedback('OPENED FULL-STACK ARCHITECTURE: AI DIAGNO · SMART LIS.');
+        return;
+      }
+      if (head === 'voltara' || head === 'voltra' || head === 'ev') {
+        const idx = Math.max(0, fullstackList.findIndex((p) => p.id === 'voltara-ev'));
+        setSection('projects');
+        setProjectTab('fullstack');
+        setProjectIndex(idx);
+        setCliFeedback('OPENED FULL-STACK ARCHITECTURE: VOLTARA EV INTELLIGENCE.');
+        return;
+      }
+      if (head === 'almos' || head === 'laundry' || head === 'tracking') {
+        const idx = Math.max(0, fullstackList.findIndex((p) => p.id === 'almos-tracking'));
+        setSection('projects');
+        setProjectTab('fullstack');
+        setProjectIndex(idx);
+        setCliFeedback('OPENED FULL-STACK ARCHITECTURE: ALMOS GARMENT TRACKER.');
+        return;
+      }
+      if (head === 'mk' || head === 'secondbranded' || head === 'sneakers') {
+        const idx = Math.max(0, fullstackList.findIndex((p) => p.id === 'mk-secondbranded'));
+        setSection('projects');
+        setProjectTab('fullstack');
+        setProjectIndex(idx);
+        setCliFeedback('OPENED FULL-STACK ARCHITECTURE: MK SECONDBRANDED.');
+        return;
+      }
+      if (head === 'mlb' || head === 'icon') {
+        const idx = Math.max(0, fullstackList.findIndex((p) => p.id === 'mlb-icon-bali'));
+        setSection('projects');
+        setProjectTab('fullstack');
+        setProjectIndex(idx);
+        setCliFeedback('OPENED FULL-STACK ARCHITECTURE: MLB ICON BALI.');
         return;
       }
       if (head === 'gallery' || head === 'galeri' || head === 'foto' || head === 'video' || head === '3') {
@@ -252,10 +311,15 @@ export default function App() {
       if (head === 'open' && arg) {
         const idx = parseInt(arg, 10) - 1;
         if (!Number.isNaN(idx) && idx >= 0 && idx < portfolio.projects.length) {
+          const targetProj = portfolio.projects[idx];
+          const isFs = targetProj.projectType === 'fullstack';
+          const list = isFs ? fullstackList : researchList;
+          const tabIdx = Math.max(0, list.findIndex((p) => p.id === targetProj.id));
           setSection('projects');
-          setProjectIndex(idx);
+          setProjectTab(isFs ? 'fullstack' : 'research');
+          setProjectIndex(tabIdx);
           setCliFeedback(
-            `OPENED PROJECT ${portfolio.projects[idx].index}: ${portfolio.projects[idx].title}.`
+            `OPENED PROJECT ${targetProj.index}: ${targetProj.title}.`
           );
         } else {
           setCliFeedback(
@@ -563,6 +627,8 @@ export default function App() {
                   <ProjectsView
                     lang={lang}
                     projects={portfolio.projects}
+                    projectTab={projectTab}
+                    onProjectTabChange={setProjectTab}
                     selectedIndex={projectIndex}
                     onSelectIndex={setProjectIndex}
                     onOpenPdf={(proj) => setActivePdfProject(proj)}

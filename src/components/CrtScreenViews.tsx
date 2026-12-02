@@ -20,6 +20,8 @@ import {
 interface ProjectsViewProps {
   lang: Language;
   projects: ProjectItem[];
+  projectTab: 'research' | 'fullstack';
+  onProjectTabChange: (tab: 'research' | 'fullstack') => void;
   selectedIndex: number;
   onSelectIndex: (idx: number) => void;
   onOpenPdf: (project: ProjectItem) => void;
@@ -28,153 +30,236 @@ interface ProjectsViewProps {
 export const ProjectsView: React.FC<ProjectsViewProps> = ({
   lang,
   projects,
+  projectTab,
+  onProjectTabChange,
   selectedIndex,
   onSelectIndex,
   onOpenPdf,
 }) => {
-  const safeIndex = Math.min(selectedIndex, Math.max(0, projects.length - 1));
-  const activeProject: ProjectItem | undefined = projects[safeIndex];
+  const researchProjects = projects.filter((p) => p.projectType !== 'fullstack');
+  const fullstackProjects = projects.filter((p) => p.projectType === 'fullstack');
+  const visibleProjects = projectTab === 'fullstack' ? fullstackProjects : researchProjects;
 
-  if (!activeProject) {
-    return (
-      <div className="flex items-center justify-center h-full border border-[var(--crt-muted)] p-6 text-xs text-[var(--crt-dim)]">
-        {lang === 'id' ? 'BELUM ADA PROYEK RISET.' : 'NO RESEARCH PROJECTS YET.'}
-      </div>
-    );
-  }
-
-  const awardText = lang === 'id' ? activeProject.awardId : activeProject.awardEn;
+  const safeIndex = Math.min(selectedIndex, Math.max(0, visibleProjects.length - 1));
+  const activeProject: ProjectItem | undefined = visibleProjects[safeIndex];
+  const awardText = activeProject
+    ? lang === 'id'
+      ? activeProject.awardId
+      : activeProject.awardEn
+    : undefined;
 
   return (
     <div className="flex flex-col h-full gap-3">
-      <div className="flex items-center justify-between text-[11px] tracking-widest text-[var(--crt-dim)] border-b border-dotted border-[var(--crt-muted)] pb-2">
-        <span>
-          {lang === 'id'
-            ? `ARSIP RISET & KARYA TERPILIH (01-${String(projects.length).padStart(2, '0')})`
-            : `SELECTED RESEARCH & WORKS (01-${String(projects.length).padStart(2, '0')})`}
+      {/* Top Sub-tabs: Research vs Full-Stack Web */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] tracking-widest border-b border-dotted border-[var(--crt-muted)] pb-2">
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => {
+              onProjectTabChange('research');
+              onSelectIndex(0);
+            }}
+            className={`px-2.5 py-1 border transition-colors cursor-pointer whitespace-nowrap ${
+              projectTab === 'research'
+                ? 'bg-[var(--crt-primary)] text-[var(--crt-invert-text)] border-[var(--crt-primary)] font-bold'
+                : 'border-[var(--crt-muted)] text-[var(--crt-dim)] hover:border-[var(--crt-primary)] hover:text-[var(--crt-primary)]'
+            }`}
+          >
+            {lang === 'id'
+              ? `RISET & IOT (${researchProjects.length})`
+              : `RESEARCH & IOT (${researchProjects.length})`}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onProjectTabChange('fullstack');
+              onSelectIndex(0);
+            }}
+            className={`px-2.5 py-1 border transition-colors cursor-pointer whitespace-nowrap ${
+              projectTab === 'fullstack'
+                ? 'bg-[var(--crt-primary)] text-[var(--crt-invert-text)] border-[var(--crt-primary)] font-bold'
+                : 'border-[var(--crt-muted)] text-[var(--crt-dim)] hover:border-[var(--crt-primary)] hover:text-[var(--crt-primary)]'
+            }`}
+          >
+            {lang === 'id'
+              ? `FULL-STACK & BACKEND (${fullstackProjects.length})`
+              : `FULL-STACK & BACKEND (${fullstackProjects.length})`}
+          </button>
+        </div>
+
+        <span className="text-[10px] text-[var(--crt-dim)]">
+          {projectTab === 'fullstack'
+            ? lang === 'id'
+              ? 'ARSITEKTUR · DB · CACHE · SECURITY'
+              : 'ARCHITECTURE · DB · CACHE · SECURITY'
+            : `${visibleProjects.length} ENTRIES`}
         </span>
-        <span>{projects.length} ENTRIES</span>
       </div>
 
-      {/* Horizontal selector row */}
-      <div
-        className={`grid grid-cols-2 gap-1.5 ${
-          projects.length >= 5 ? 'sm:grid-cols-3 lg:grid-cols-5' : 'sm:grid-cols-4'
-        }`}
-      >
-        {projects.map((proj, idx) => {
-          const active = idx === safeIndex;
-          return (
-            <button
-              key={proj.id}
-              type="button"
-              onClick={() => onSelectIndex(idx)}
-              className={`text-left px-2.5 py-2 border transition-colors cursor-pointer ${
-                active
-                  ? 'bg-[var(--crt-primary)] text-[var(--crt-invert-text)] border-[var(--crt-primary)] font-bold'
-                  : 'border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)]'
-              }`}
-            >
-              <div className="text-[10px] opacity-80">{proj.index} · {proj.year}</div>
-              <div className="text-xs truncate mt-0.5">{proj.title}</div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Active Project Architecture & Case Study */}
-      <div className="flex-1 flex flex-col justify-between gap-3 border border-[var(--crt-muted)] p-3.5 bg-[var(--crt-surface)]/45">
-        <div className="space-y-2.5">
-          {awardText && (
-            <div className="bg-[var(--crt-primary)] text-[var(--crt-invert-text)] px-2.5 py-1 text-[11px] font-bold tracking-wider">
-              ★ {awardText}
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-sm sm:text-base font-bold tracking-wide text-[var(--crt-bright)] crt-text-glow">
-              {activeProject.index}. {activeProject.title}
-            </h2>
-            <span className="text-[11px] text-[var(--crt-dim)]">
-              {activeProject.category} · {activeProject.role}
-            </span>
-          </div>
-
-          <p className="text-xs leading-relaxed text-[var(--crt-primary)]">
-            {lang === 'id' ? activeProject.summaryId : activeProject.summaryEn}
-          </p>
-
-          {/* ASCII System Diagram */}
-          <div className="border border-dashed border-[var(--crt-muted)] bg-[var(--crt-bg)]/90 p-2.5 overflow-x-auto">
-            <div className="text-[10px] text-[var(--crt-dim)] mb-1 tracking-widest">
-              HARDWARE &amp; SYSTEM FLOW
-            </div>
-            <pre className="text-[10px] sm:text-[11px] leading-snug text-[var(--crt-bright)] whitespace-pre">
-              {activeProject.asciiDiagram.join('\n')}
-            </pre>
-          </div>
+      {!activeProject ? (
+        <div className="flex items-center justify-center flex-1 border border-[var(--crt-muted)] p-6 text-xs text-[var(--crt-dim)]">
+          {lang === 'id' ? 'BELUM ADA PROYEK PADA KATEGORI INI.' : 'NO PROJECTS IN THIS CATEGORY YET.'}
         </div>
-
-        <div className="space-y-2 pt-2 border-t border-dotted border-[var(--crt-muted)]">
-          <div className="text-[11px] font-semibold tracking-wider text-[var(--crt-bright)]">
-            {lang === 'id' ? 'HASIL & VALIDASI:' : 'VALIDATION:'}{' '}
-            <span className="font-normal text-[var(--crt-primary)]">
-              {lang === 'id' ? activeProject.impactId : activeProject.impactEn}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <div className="text-[var(--crt-dim)]">
-              STACK: {activeProject.stack.join(' · ')}
-            </div>
-            <div className="flex items-center gap-3">
-              {activeProject.pdfUrl && (
+      ) : (
+        <>
+          {/* Horizontal selector row */}
+          <div
+            className={`grid grid-cols-2 gap-1.5 ${
+              visibleProjects.length >= 5 ? 'sm:grid-cols-3 lg:grid-cols-5' : 'sm:grid-cols-4'
+            }`}
+          >
+            {visibleProjects.map((proj, idx) => {
+              const active = idx === safeIndex;
+              return (
                 <button
+                  key={proj.id}
                   type="button"
-                  onClick={() => onOpenPdf(activeProject)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold hover:bg-[var(--crt-bright)] transition-colors cursor-pointer whitespace-nowrap"
+                  onClick={() => onSelectIndex(idx)}
+                  className={`text-left px-2.5 py-2 border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[var(--crt-primary)] text-[var(--crt-invert-text)] border-[var(--crt-primary)] font-bold'
+                      : 'border-[var(--crt-muted)] text-[var(--crt-primary)] hover:border-[var(--crt-primary)]'
+                  }`}
                 >
-                  <span>{lang === 'id' ? 'BACA PAPER (PDF)' : 'READ PAPER (PDF)'}</span>
-                  <ArrowUpRight className="w-3 h-3" />
+                  <div className="text-[10px] opacity-80">
+                    {proj.index} · {proj.year}
+                  </div>
+                  <div className="text-xs truncate mt-0.5">{proj.title}</div>
                 </button>
+              );
+            })}
+          </div>
+
+          {/* Active Project Architecture & Case Study */}
+          <div className="flex-1 flex flex-col justify-between gap-2.5 border border-[var(--crt-muted)] p-3.5 bg-[var(--crt-surface)]/45 overflow-y-auto crt-scroll">
+            <div className="space-y-2.5">
+              {awardText && (
+                <div className="bg-[var(--crt-primary)] text-[var(--crt-invert-text)] px-2.5 py-1 text-[11px] font-bold tracking-wider">
+                  ★ {awardText}
+                </div>
               )}
-              {activeProject.pressUrl && (
-                <a
-                  href={activeProject.pressUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold hover:bg-[var(--crt-bright)] transition-colors whitespace-nowrap"
-                >
-                  <span>{lang === 'id' ? 'BACA BERITA TEMPO' : 'READ PRESS NEWS'}</span>
-                  <ArrowUpRight className="w-3 h-3" />
-                </a>
+
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-sm sm:text-base font-bold tracking-wide text-[var(--crt-bright)] crt-text-glow">
+                  {activeProject.index}. {activeProject.title}
+                </h2>
+                <span className="text-[11px] text-[var(--crt-dim)]">
+                  {activeProject.category} · {activeProject.role}
+                </span>
+              </div>
+
+              <p className="text-xs leading-relaxed text-[var(--crt-primary)]">
+                {lang === 'id' ? activeProject.summaryId : activeProject.summaryEn}
+              </p>
+
+              {/* Full-Stack Engineering Dossier (Backend, DB, Cache, Logic, Security) */}
+              {activeProject.engineeringSpec && (
+                <div className="border border-[var(--crt-muted)] bg-[var(--crt-bg)]/85 p-2.5 space-y-1.5 text-[11px]">
+                  <div className="text-[10px] font-bold tracking-widest text-[var(--crt-bright)] border-b border-dotted border-[var(--crt-muted)] pb-1">
+                    {lang === 'id'
+                      ? 'SPESIFIKASI TEKNIS: BACKEND, DATABASE, CACHE, LOGIC & SECURITY'
+                      : 'SYSTEM SPEC: BACKEND, DATABASE, CACHE, LOGIC & SECURITY'}
+                  </div>
+                  <div className="grid grid-cols-1 gap-1 leading-snug">
+                    <div>
+                      <span className="font-bold text-[var(--crt-bright)]">[BACKEND] </span>
+                      <span className="text-[var(--crt-primary)]">{activeProject.engineeringSpec.backend}</span>
+                    </div>
+                    <div>
+                      <span className="font-bold text-[var(--crt-bright)]">[DATABASE] </span>
+                      <span className="text-[var(--crt-primary)]">{activeProject.engineeringSpec.database}</span>
+                    </div>
+                    <div>
+                      <span className="font-bold text-[var(--crt-bright)]">[CACHE &amp; PERF] </span>
+                      <span className="text-[var(--crt-primary)]">{activeProject.engineeringSpec.cache}</span>
+                    </div>
+                    <div>
+                      <span className="font-bold text-[var(--crt-bright)]">[LOGIC] </span>
+                      <span className="text-[var(--crt-primary)]">{activeProject.engineeringSpec.logic}</span>
+                    </div>
+                    <div>
+                      <span className="font-bold text-[var(--crt-bright)]">[SECURITY] </span>
+                      <span className="text-[var(--crt-primary)]">{activeProject.engineeringSpec.security}</span>
+                    </div>
+                  </div>
+                </div>
               )}
-              {activeProject.repoUrl && (
-                <a
-                  href={activeProject.repoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] underline underline-offset-4"
-                >
-                  <span>SOURCE</span>
-                  <ArrowUpRight className="w-3 h-3" />
-                </a>
-              )}
-              {activeProject.liveUrl && (
-                <a
-                  href={activeProject.liveUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] underline underline-offset-4"
-                >
-                  <span>DEMO</span>
-                  <ArrowUpRight className="w-3 h-3" />
-                </a>
-              )}
+
+              {/* ASCII System Diagram */}
+              <div className="border border-dashed border-[var(--crt-muted)] bg-[var(--crt-bg)]/90 p-2.5 overflow-x-auto">
+                <div className="text-[10px] text-[var(--crt-dim)] mb-1 tracking-widest">
+                  {activeProject.projectType === 'fullstack'
+                    ? 'FULL-STACK DATA & SECURITY FLOW'
+                    : 'HARDWARE & SYSTEM FLOW'}
+                </div>
+                <pre className="text-[10px] sm:text-[11px] leading-snug text-[var(--crt-bright)] whitespace-pre">
+                  {activeProject.asciiDiagram.join('\n')}
+                </pre>
+              </div>
+            </div>
+
+            <div className="space-y-2 pt-2 border-t border-dotted border-[var(--crt-muted)]">
+              <div className="text-[11px] font-semibold tracking-wider text-[var(--crt-bright)]">
+                {lang === 'id' ? 'HASIL & VALIDASI:' : 'VALIDATION:'}{' '}
+                <span className="font-normal text-[var(--crt-primary)]">
+                  {lang === 'id' ? activeProject.impactId : activeProject.impactEn}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div className="text-[var(--crt-dim)]">
+                  STACK: {activeProject.stack.join(' · ')}
+                </div>
+                <div className="flex items-center gap-3">
+                  {activeProject.pdfUrl && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenPdf(activeProject)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold hover:bg-[var(--crt-bright)] transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <span>{lang === 'id' ? 'BACA PAPER (PDF)' : 'READ PAPER (PDF)'}</span>
+                      <ArrowUpRight className="w-3 h-3" />
+                    </button>
+                  )}
+                  {activeProject.pressUrl && (
+                    <a
+                      href={activeProject.pressUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold hover:bg-[var(--crt-bright)] transition-colors whitespace-nowrap"
+                    >
+                      <span>{lang === 'id' ? 'BACA BERITA TEMPO' : 'READ PRESS NEWS'}</span>
+                      <ArrowUpRight className="w-3 h-3" />
+                    </a>
+                  )}
+                  {activeProject.repoUrl && (
+                    <a
+                      href={activeProject.repoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[var(--crt-primary)] hover:text-[var(--crt-bright)] underline underline-offset-4"
+                    >
+                      <span>SOURCE</span>
+                      <ArrowUpRight className="w-3 h-3" />
+                    </a>
+                  )}
+                  {activeProject.liveUrl && (
+                    <a
+                      href={activeProject.liveUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-[var(--crt-primary)] text-[var(--crt-invert-text)] font-bold hover:bg-[var(--crt-bright)] transition-colors whitespace-nowrap"
+                    >
+                      <span>{lang === 'id' ? 'BUKA LIVE WEB' : 'OPEN LIVE WEB'}</span>
+                      <ArrowUpRight className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 };
@@ -631,7 +716,7 @@ export const ShortcutsOverlay: React.FC<{
           {lang === 'id' ? 'CONTOH PERINTAH DI BARIS "YOU >":' : 'CLI COMMANDS AT "YOU >" PROMPT:'}
         </div>
         <div className="text-[var(--crt-dim)] leading-relaxed">
-          whoami · binary · ascii · split · yic · nasfia · opsi · galeri · berita · projects · skills · awards · contact · admin · theme amber | green | cyan | mono · lang id | en · clear
+          whoami · binary · ascii · split · yic · nasfia · opsi · hemoscan · web · aidiagno · voltara · almos · mk · mlb · galeri · berita · projects · skills · awards · contact · admin · theme amber | green | cyan | mono · lang id | en · clear
         </div>
       </div>
     </div>

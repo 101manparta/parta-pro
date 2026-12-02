@@ -12,9 +12,18 @@ export type PortfolioSection =
 
 export type Language = 'en' | 'id';
 
+export interface ProjectEngineeringSpec {
+  backend: string;
+  database: string;
+  cache: string;
+  logic: string;
+  security: string;
+}
+
 export interface ProjectItem {
   id: string;
   index: string;
+  projectType?: 'research' | 'fullstack';
   title: string;
   year: string;
   category: string;
@@ -27,6 +36,7 @@ export interface ProjectItem {
   impactId: string;
   stack: string[];
   asciiDiagram: string[];
+  engineeringSpec?: ProjectEngineeringSpec;
   pdfUrl?: string;
   pressUrl?: string;
   repoUrl?: string;
