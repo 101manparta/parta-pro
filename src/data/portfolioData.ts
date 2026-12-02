@@ -356,6 +356,58 @@ export const DEFAULT_GALLERY: GalleryItem[] = [
     videoUrl: '/assets/aistudio/IMG_1944_6b470ebe.mp4',
   },
   {
+    id: 'fullstack-uiux-mk-secondbranded',
+    mediaType: 'video',
+    titleEn: 'UI/UX & FULL-STACK DEMO — MK SECONDBRANDED SNEAKERS',
+    titleId: 'VIDEO UI/UX & FULL-STACK — MK SECONDBRANDED SNEAKERS',
+    captionEn:
+      'Full-stack e-commerce UI/UX showcase for MK Secondbranded (Mengwi, Bali): dark hero, liquid-glass archive folders, condition transparency, Google Maps store locator, and multi-criteria sneaker filtering.',
+    captionId:
+      'Video demo desain UI/UX & arsitektur full-stack MK Secondbranded (Mengwi, Bali): hero dark elegan, folder arsip liquid-glass, preview koleksi interaktif, peta lokasi Google Maps, dan filter multi-kriteria.',
+    date: 'VIDEO UI/UX · FULL-STACK',
+    imageUrl: '/assets/aistudio/Screen_Recording_2026-11-30_164252_594604f8_cover.jpg',
+    videoUrl: '/assets/aistudio/Screen_Recording_2026-11-30_164252_594604f8.mp4',
+  },
+  {
+    id: 'fullstack-uiux-mambal-medical',
+    mediaType: 'video',
+    titleEn: 'UI/UX & FULL-STACK DEMO — MAMBAL MEDICAL CARE CLINIC',
+    titleId: 'VIDEO UI/UX & FULL-STACK — KLINIK MAMBAL MEDICAL CARE',
+    captionEn:
+      'Healthcare web application & 24-hour clinic UI/UX showcase: medical services catalog, privacy-first appointment booking form, clinic reels gallery, doctor schedule, and health education CMS.',
+    captionId:
+      'Video demo desain UI/UX & sistem full-stack klinik 24 jam Mambal Medical Care (Ubud, Bali): katalog layanan medis, formulir janji temu berprivasi tinggi, galeri reels klinik, jadwal dokter, dan CMS artikel.',
+    date: 'VIDEO UI/UX · HEALTHCARE WEB',
+    imageUrl: '/assets/aistudio/Screen_Recording_2026-11-30_173451_baecb642_cover.jpg',
+    videoUrl: '/assets/aistudio/Screen_Recording_2026-11-30_173451_baecb642.mp4',
+  },
+  {
+    id: 'fullstack-uiux-la-varuna',
+    mediaType: 'video',
+    titleEn: 'UI/UX & FULL-STACK DEMO — LA VARUNA KINTAMANI RESORT',
+    titleId: 'VIDEO UI/UX & FULL-STACK — VILA LA VARUNA KINTAMANI',
+    captionEn:
+      'Hospitality & volcanic hot spring UI/UX showcase: instant EN/ID & IDR/USD switching, villa/hot-spring search bar, glassmorphism rate folders, TikTok guest gallery, and dynamic WhatsApp booking estimator.',
+    captionId:
+      'Video demo desain UI/UX & sistem reservasi full-stack La Varuna Kintamani: switcher bahasa EN/ID & kurs IDR/USD, pencarian vila/air panas, folder harga glassmorphism, dan estimator booking WhatsApp dinamis.',
+    date: 'VIDEO UI/UX · HOSPITALITY WEB',
+    imageUrl: '/assets/aistudio/Screen_Recording_2026-12-01_090241_7c15d1a8_cover.jpg',
+    videoUrl: '/assets/aistudio/Screen_Recording_2026-12-01_090241_7c15d1a8.mp4',
+  },
+  {
+    id: 'fullstack-uiux-warung-dcarik',
+    mediaType: 'video',
+    titleEn: "UI/UX & FULL-STACK DEMO — WARUNG D'CARIK SOEPER & ADMIN CMS",
+    titleId: "VIDEO UI/UX & FULL-STACK — WARUNG D'CARIK SOEPER & CMS ADMIN",
+    captionEn:
+      "Balinese culinary F&B platform & CMS UI/UX showcase: 14 interactive glass category folders, Best Seller curation, live menu search/filtering, and Firebase Email & Google Admin authentication portal.",
+    captionId:
+      "Video demo desain UI/UX & aplikasi web kuliner Bali Warung D'carik Soeper (Sanur): 14 folder kategori menu interaktif, kurasi Best Seller, pencarian sajian cepat, serta portal login Admin Firebase Email & Google.",
+    date: 'VIDEO UI/UX · F&B & CMS',
+    imageUrl: '/assets/aistudio/Screen_Recording_2026-12-01_092849_173a83c3_cover.jpg',
+    videoUrl: '/assets/aistudio/Screen_Recording_2026-12-01_092849_173a83c3.mp4',
+  },
+  {
     id: 'puspresnas-yic-2023',
     mediaType: 'image',
     titleEn: 'PUSPRESNAS OFFICIAL — GOLD MEDAL YIC MALAYSIA 2023',
