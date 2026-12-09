@@ -107,7 +107,7 @@ export default function App() {
 
   const [cliInput, setCliInput] = useState('');
   const [cliFeedback, setCliFeedback] = useState<string>(
-    'COBA PERINTAH: "web", "aidiagno", "voltara", "almos", "mk", "mlb", "yic", "help".'
+    'COBA PERINTAH: "web", "aidiagno", "voltara", "almos", "mk", "mlb", "pandora", "yic", "help".'
   );
   const [cliHistory, setCliHistory] = useState<string[]>([]);
   const [historyCursor, setHistoryCursor] = useState<number>(-1);
@@ -279,6 +279,14 @@ export default function App() {
         setProjectTab('fullstack');
         setProjectIndex(idx);
         setCliFeedback('OPENED FULL-STACK ARCHITECTURE: MLB ICON BALI.');
+        return;
+      }
+      if (head === 'pandora' || head === 'rafting' || head === 'ayung') {
+        const idx = Math.max(0, fullstackList.findIndex((p) => p.id === 'pandora-bali-rafting'));
+        setSection('projects');
+        setProjectTab('fullstack');
+        setProjectIndex(idx);
+        setCliFeedback('OPENED FULL-STACK ARCHITECTURE: PANDORA BALI RAFTING.');
         return;
       }
       if (head === 'gallery' || head === 'galeri' || head === 'foto' || head === 'video' || head === '3') {

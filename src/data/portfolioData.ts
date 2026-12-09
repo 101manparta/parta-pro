@@ -310,6 +310,43 @@ export const PROJECTS: ProjectItem[] = [
     ],
     liveUrl: 'https://mlb-pro-olive.vercel.app/',
   },
+  {
+    id: 'pandora-bali-rafting',
+    index: '11',
+    projectType: 'fullstack',
+    title: 'PANDORA BALI RAFTING',
+    year: '2026',
+    category: 'FULL-STACK TOURISM · EDGE BOOKING',
+    role: 'FULL-STACK & EDGE ARCHITECT',
+    awardEn: 'EDGE-DELIVERED AYUNG RIVER ADVENTURE & DIRECT BOOKING ENGINE',
+    awardId: 'PLATFORM RESERVASI ARUNG JERAM SUNGAI AYUNG & EDGE CDN CLOUDFLARE',
+    summaryEn:
+      'Built for Pandora Bali Rafting along the Ayung River (Mambal, Abiansemal) to eliminate third-party OTA booking commissions and scattered tour brochures. Unifies Short Track (6 km, IDR 350K) vs Long Track (12 km, IDR 450K) comparison, certified river guide binding (Pak Wayan & Pak Made), real guest expedition video lightbox, 4.8★ verified rating breakdown (95 reviews), and a stateful WhatsApp reservation engine served on Cloudflare Workers Edge.',
+    summaryId:
+      'Dikembangkan untuk Pandora Bali Rafting di Sungai Ayung (Mambal, Abiansemal) guna mengatasi tingginya potongan komisi OTA pihak ketiga dan informasi paket wisata yang terpecah. Menyatukan komparasi Short Track (6 km, IDR 350K) vs Long Track (12 km, IDR 450K), pemilihan pemandu bersertifikat (Pak Wayan & Pak Made), lightbox video ekspedisi tamu, distribusi rating 4.8★ (95 ulasan), serta mesin reservasi WhatsApp tervalidasi di Cloudflare Workers Edge.',
+    impactEn: 'ZERO OTA COMMISSION · EDGE CDN DELIVERY · GUIDE-PREFILLED WHATSAPP BOOKING',
+    impactId: 'BEBAS KOMISI OTA · EDGE CDN CLOUDFLARE · RESERVASI WHATSAPP TERSTRUKTUR',
+    stack: ['React 19', 'TypeScript', 'Tailwind CSS', 'Cloudflare Workers', 'Edge Assets CDN', 'WhatsApp Dispatch'],
+    engineeringSpec: {
+      backend:
+        'Arsitektur Edge-first di Cloudflare Workers Assets menyajikan bundle SPA global tanpa cold-start, dipadukan formatter payload reservasi stateless menuju endpoint WhatsApp API (6283172697728) untuk lead terstruktur ke basecamp Mambal.',
+      database:
+        'Skema domain terstruktur (TrackPackages 6km/12km, RiverGuides Pak Wayan/Pak Made, RatingDistribution 4.8★/95 ulasan, GuestMedia) dimodelkan deterministik untuk hidrasi instan tanpa bottleneck saat diakses wisatawan dari ponsel.',
+      cache:
+        'Distribusi aset statis via Cloudflare Global Edge CDN dengan content-hash immutable (/assets/index-*.js, CSS, video ekspedisi) serta preconnect font hints menjaga FCP tetap kilat di jaringan seluler area wisata Bali.',
+      logic:
+        'State machine modal reservasi mengikat paket jalur (Short vs Long) dengan preferensi pemandu otomatis, memvalidasi nama, tanggal, peserta (1–10 tamu), serta nomor WhatsApp (>=8 digit) sebelum menyusun pesan URL-encoded.',
+      security:
+        'Sanitasi dan enkoding parameter URI ketat (encodeURIComponent) mencegah injeksi tautan reservasi, hardening rel="noopener noreferrer" & no-referrer pada media eksternal, serta zero secret exposure pada client bundle.',
+    },
+    asciiDiagram: [
+      '  [ TOURIST MOBILE ] ──▶ [ CLOUDFLARE EDGE CDN ] ──▶ [ TRACK & GUIDE UI ]',
+      '          │                                                    │',
+      '          ▼                                                    ▼',
+      '  [ MODAL VALIDATOR ] ────────────────────────▶ [ WA.ME DISPATCH API ]',
+    ],
+    liveUrl: 'https://pandora-bali.manparta0101.workers.dev/',
+  },
 ];
 
 export const PRESS_NEWS: PressItem[] = [

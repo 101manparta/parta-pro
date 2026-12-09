@@ -105,7 +105,11 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
           {/* Horizontal selector row */}
           <div
             className={`grid grid-cols-2 gap-1.5 min-w-0 ${
-              visibleProjects.length >= 5 ? 'sm:grid-cols-3 lg:grid-cols-5' : 'sm:grid-cols-4'
+              visibleProjects.length >= 6
+                ? 'sm:grid-cols-3'
+                : visibleProjects.length === 5
+                  ? 'sm:grid-cols-3 lg:grid-cols-5'
+                  : 'sm:grid-cols-4'
             }`}
           >
             {visibleProjects.map((proj, idx) => {
@@ -696,7 +700,7 @@ export const ShortcutsOverlay: React.FC<{
             {lang === 'id' ? 'CONTOH PERINTAH DI BARIS "YOU >":' : 'CLI COMMANDS AT "YOU >" PROMPT:'}
           </div>
           <div className="text-[var(--crt-dim)] leading-relaxed break-words">
-            whoami · binary · ascii · split · yic · nasfia · opsi · hemoscan · web · aidiagno · voltara · almos · mk · mlb · galeri · berita · projects · skills · awards · contact · theme amber | green | cyan | mono · lang id | en · clear
+            whoami · binary · ascii · split · yic · nasfia · opsi · hemoscan · web · aidiagno · voltara · almos · mk · mlb · pandora · galeri · berita · projects · skills · awards · contact · theme amber | green | cyan | mono · lang id | en · clear
           </div>
         </div>
       </div>
