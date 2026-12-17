@@ -347,6 +347,80 @@ export const PROJECTS: ProjectItem[] = [
     ],
     liveUrl: 'https://pandora-bali.manparta0101.workers.dev/',
   },
+  {
+    id: 'bimbel-ayu-satwikha',
+    index: '12',
+    projectType: 'fullstack',
+    title: 'BIMBEL AYU SATWIKHA · UKOM TLM',
+    year: '2026',
+    category: 'FULL-STACK EDTECH · UKOM LMS',
+    role: 'FULL-STACK & TLM ARCHITECT',
+    awardEn: 'UKOM TLM PREPARATORY PLATFORM, DYNAMIC SCHEDULE & ADMIN CMS',
+    awardId: 'PLATFORM PERSIAPAN UKOM D3/D4 TLM, PENJADWALAN & ADMIN CMS',
+    summaryEn:
+      'Full-stack EdTech platform for D3/D4 Medical Laboratory Technology (ATLM) national competency exam (UKOM) preparation. Features modular e-book/video catalog, 45/52-session dynamic timetable with two-stage subject filtering, real-time tuition cost estimator, student registration persistence API (/api/registrations) with WhatsApp fallback, and a token-authenticated admin CRUD portal.',
+    summaryId:
+      'Platform full-stack persiapan Uji Kompetensi (UKOM) D3/D4 Teknologi Laboratorium Medis (ATLM) bersama Kak Ayu Satwikha. Dilengkapi katalog modul e-book & video pembahasan, matriks jadwal 45/52 sesi dengan filter berjenjang, kalkulator estimasi biaya D3 vs D4, API pendaftaran siswa (/api/registrations) dengan fallback WhatsApp, serta panel admin CRUD terautentikasi.',
+    impactEn: 'FULL CRUD ADMIN API · TWO-STAGE SCHEDULE FILTER · DYNAMIC D3/D4 COST ENGINE',
+    impactId: 'API CRUD ADMIN PENUH · FILTER JADWAL 2 TAHAP · KALKULATOR BIAYA D3/D4',
+    stack: ['React 19', 'TypeScript', 'REST API', 'Auth Token', 'Tailwind CSS', 'WhatsApp Fallback'],
+    engineeringSpec: {
+      backend:
+        'Modular REST API (/api/bootstrap, /api/auth/login, /api/registrations, /api/modules, /api/schedule, /api/pricing, /api/testimonials) mendukung operasi CRUD penuh dan bootstrap halaman secara serentak.',
+      database:
+        'Struktur data ternormalisasi memisahkan entitas Modul (kategori ebook/video/bundling), Matriks Jadwal Sesi (#01–52 dengan tag jenjang D3/D4), Paket Biaya (d3Sessions/d4Sessions), dan Log Pendaftaran.',
+      cache:
+        'Payload bootstrap teragregasi (/api/bootstrap) mengurangi round-trip API saat inisialisasi, dikombinasikan lazy rendering batas 10 baris jadwal awal agar DOM mobile tetap ringan.',
+      logic:
+        'Algoritma filter 2-tahap (tab jenjang D3/D4 + chip bidang ilmu) + progressive pagination (slice 10 vs semua 52 sesi), kalkulasi biaya dinamis (tarif x sesi), serta dual-dispatch POST API ke WhatsApp fallback.',
+      security:
+        'Autentikasi Bearer token panel admin (/api/auth/setup & /api/auth/login), validasi panjang nama (>=2 karakter), normalisasi digit WhatsApp via regex (>=9 digit), dan rel="noopener noreferrer".',
+    },
+    asciiDiagram: [
+      '  [ STUDENT UI ] ─▶ [ 2-STAGE FILTER & COST ENGINE ] ─▶ [ /API/REGISTRATIONS ]',
+      '        │                                                        │',
+      '        ▼                                                        ▼',
+      '  [ ADMIN CRUD ] ──▶ [ BEARER AUTH GUARD ] ─────────▶ [ MODULES & SCHEDULE DB ]',
+    ],
+    liveUrl: 'https://bimbelayusatwikha.vercel.app/',
+  },
+  {
+    id: 'bali-fine-dental',
+    index: '13',
+    projectType: 'fullstack',
+    title: 'BALI FINE DENTAL',
+    year: '2026',
+    category: 'FULL-STACK HEALTHCARE · BOOKING',
+    role: 'FULL-STACK & UI/UX ARCHITECT',
+    awardEn: 'SPECIALIST DENTAL CLINIC PLATFORM & CONTEXTUAL APPOINTMENT ENGINE',
+    awardId: 'SISTEM KLINIK GIGI SPESIALIS, DIREKTORI DOKTER & RESERVASI KONTEKSTUAL',
+    summaryEn:
+      'Digital clinic & specialist booking platform for Bali Fine Dental (Denpasar Barat), uniting 8 specialized dental treatments, a 10-doctor specialist/general roster (Sp.Ort, Sp.Pros, Sp.KG, Sp.RKG, Implantology), Digman EMR portal integration, Maps quota fault interception, and a cross-entity contextual booking engine dispatching structured appointments via WhatsApp.',
+    summaryId:
+      'Platform digital klinik gigi spesialis dan estetika Bali Fine Dental (Denpasar Barat) yang memadukan taksonomi 8 layanan medis, direktori 10 dokter umum & spesialis (Sp.Ort, Sp.Pros, Sp.KG, Sp.RKG), jembatan EMR Digman, interceptor gangguan kuota Maps, serta mesin reservasi kontekstual terstruktur ke WhatsApp resepsionis.',
+    impactEn: 'CONTEXTUAL DOCTOR PRE-BINDING · DETERMINISTIC SLOT DISPATCH · FAULT-SAFE MAPS',
+    impactId: 'PRE-BINDING DOKTER OTOMATIS · DISPATCH JADWAL DETERMINISTIK · ANTI-CRASH MAPS',
+    stack: ['React', 'TypeScript', 'Tailwind CSS', 'Digman EMR Bridge', 'Google Maps Guard', 'WhatsApp API'],
+    engineeringSpec: {
+      backend:
+        'Arsitektur layanan klinik terhubung ke portal rekam medis Digman (balifinedental.digman.co.id) dan endpoint dispatch reservasi WhatsApp klinik (6285100936161) tanpa jeda server lambat.',
+      database:
+        'Struktur data relasional klien memetakan Treatments (id, category, duration, recommendedSpecialist) terhadap Doctors Roster (id, specialtyGroup, scheduleSummary) dan Patient Outcomes.',
+      cache:
+        'Aset foto dokter & ikon visual ter-cache statis di Edge CDN dengan tata letak font tabular (font-mono-tabular) guna menjaga stabilitas tata letak (zero-CLS) di seluruh ukuran viewport.',
+      logic:
+        'Algoritma cross-entity pre-binding mengikat layanan & rekomendasi spesialis langsung ke state modal; pembangun pesan deterministik menyusun slot WITA, validasi nomor >=9 digit, dan salin clipboard instan.',
+      security:
+        'Zero-PII persistence di sisi browser (data pasien hanya disusun saat submit tanpa tersimpan di URL/localStorage), sanitasi encodeURIComponent, serta interceptor global gm_authFailure.',
+    },
+    asciiDiagram: [
+      '  [ TREATMENT / DOCTOR ] ──▶ [ CONTEXTUAL PRE-BINDER ] ──▶ [ SLOT VALIDATOR ]',
+      '           │                                                       │',
+      '           ▼                                                       ▼',
+      '  [ MAPS FAULT GUARD ]                                 [ WA CLINIC / DIGMAN ]',
+    ],
+    liveUrl: 'https://balifinedental.vercel.app/',
+  },
 ];
 
 export const PRESS_NEWS: PressItem[] = [

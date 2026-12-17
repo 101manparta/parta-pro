@@ -107,7 +107,7 @@ export default function App() {
 
   const [cliInput, setCliInput] = useState('');
   const [cliFeedback, setCliFeedback] = useState<string>(
-    'COBA PERINTAH: "web", "aidiagno", "voltara", "almos", "mk", "mlb", "pandora", "yic", "help".'
+    'COBA PERINTAH: "web", "aidiagno", "voltara", "pandora", "bimbel", "dental", "yic", "help".'
   );
   const [cliHistory, setCliHistory] = useState<string[]>([]);
   const [historyCursor, setHistoryCursor] = useState<number>(-1);
@@ -287,6 +287,22 @@ export default function App() {
         setProjectTab('fullstack');
         setProjectIndex(idx);
         setCliFeedback('OPENED FULL-STACK ARCHITECTURE: PANDORA BALI RAFTING.');
+        return;
+      }
+      if (head === 'bimbel' || head === 'ukom' || head === 'satwikha' || head === 'ayu') {
+        const idx = Math.max(0, fullstackList.findIndex((p) => p.id === 'bimbel-ayu-satwikha'));
+        setSection('projects');
+        setProjectTab('fullstack');
+        setProjectIndex(idx);
+        setCliFeedback('OPENED FULL-STACK ARCHITECTURE: BIMBEL AYU SATWIKHA.');
+        return;
+      }
+      if (head === 'dental' || head === 'bfd' || head === 'gigi') {
+        const idx = Math.max(0, fullstackList.findIndex((p) => p.id === 'bali-fine-dental'));
+        setSection('projects');
+        setProjectTab('fullstack');
+        setProjectIndex(idx);
+        setCliFeedback('OPENED FULL-STACK ARCHITECTURE: BALI FINE DENTAL.');
         return;
       }
       if (head === 'gallery' || head === 'galeri' || head === 'foto' || head === 'video' || head === '3') {
