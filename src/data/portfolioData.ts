@@ -421,6 +421,153 @@ export const PROJECTS: ProjectItem[] = [
     ],
     liveUrl: 'https://balifinedental.vercel.app/',
   },
+  {
+    id: 'ukom-cbt-ayu-satwikha',
+    index: '14',
+    projectType: 'fullstack',
+    title: 'UKOM CBT · REAL-TIME & LYNK.ID',
+    year: '2026',
+    category: 'FULL-STACK EDTECH · REAL-TIME CBT',
+    role: 'FULL-STACK & PAYMENT ARCHITECT',
+    awardEn: 'REAL-TIME 180-QUESTION CBT ENGINE & AUTOMATED LYNK.ID PAYMENT SYNC',
+    awardId: 'MESIN CBT 180 SOAL REAL-TIME & AUTOMATION PEMBAYARAN LYNK.ID',
+    summaryEn:
+      'Production Computer-Based Test (CBT) simulator for Medical Laboratory Technology (TLM) national competency exams (180 questions, 180 minutes, 60% passing threshold, zero penalty, D4-AIPTLMI blueprint). Combines Excel (.xlsx) bulk question import with magic-byte validation, real-time state/socket synchronization via Firestore onSnapshot + BroadcastChannel, single-device session locking, and an automated Lynk.id payment webhook pipeline that verifies orders and unlocks paid exam packages instantly.',
+    summaryId:
+      'Platform simulasi Computer-Based Test (CBT) UKOM Teknologi Laboratorium Medik berstandar nasional (180 soal, 180 menit, ambang batas 60%, tanpa nilai minus, blueprint D4-AIPTLMI). Menggabungkan import bank soal Excel (.xlsx) tervalidasi, sinkronisasi real-time socket via Firestore onSnapshot & BroadcastChannel, penguncian sesi perangkat, serta automation pembayaran Lynk.id berbasis webhook yang langsung memverifikasi order dan membuka akses paket secara otomatis.',
+    impactEn: 'AUTO LYNK.ID WEBHOOK UNLOCK · REAL-TIME SOCKET SYNC · .XLSX BULK IMPORTER',
+    impactId: 'AUTO UNLOCK WEBHOOK LYNK.ID · SINKRON REAL-TIME · IMPORT SOAL .XLSX',
+    stack: ['React', 'TypeScript', 'Firestore onSnapshot', 'BroadcastChannel', 'Lynk.id Webhook', 'XLSX Parser'],
+    engineeringSpec: {
+      backend:
+        'Pipeline event-driven memproses webhook pembayaran Lynk.id secara otomatis: memverifikasi transaksi masuk, mencatat webhookEvents & auditLogs, lalu mengaktifkan entitlement paket (isPaid) peserta tanpa konfirmasi manual.',
+      database:
+        'Koleksi Firestore terstruktur memisahkan packages (harga & tautan Lynk.id), orders, webhookEvents, auditLogs, serta bank soal & riwayat attempts peserta dengan ID ternormalisasi.',
+      cache:
+        'Sinkronisasi real-time push (onSnapshot) dipadukan BroadcastChannel lintas-tab dan persistensi IndexedDB/localStorage agar progres 180 soal dan timer tetap utuh meski jaringan sempat terputus.',
+      logic:
+        'Parser .xlsx memeriksa signature zip magic-bytes (PK [80,75]) dan menolak format .xls lama; mesin ujian mengelola timer 180 menit, skor tanpa nilai minus, pembahasan soal, dan deteksi sesi perangkat ganda.',
+      security:
+        'Pembatasan email admin terotorisasi, validasi ketat URL checkout Lynk.id (wajib https://), kunci sesi perangkat unik (ukom_device_session_id_v1), dan pencatatan jejak audit pada setiap perubahan status order.',
+    },
+    asciiDiagram: [
+      '  [ LYNK.ID PAY ] ─▶ [ WEBHOOK EVENT ] ─▶ [ ORDERS + AUDIT DB ]',
+      '                                                   │ (onSnapshot)',
+      '                                                   ▼',
+      '  [ CBT 180-Q UI ] ◀── [ BROADCAST + SOCKET SYNC ] ─▶ [ INDEXEDDB CACHE ]',
+    ],
+    liveUrl: 'https://ukomcbtayusatwikha.vercel.app/',
+  },
+  {
+    id: 'bimbel-ayu-satwikha-id',
+    index: '15',
+    projectType: 'fullstack',
+    title: 'BIMBEL AYU SATWIKHA .ID',
+    year: '2026',
+    category: 'FULL-STACK EDTECH · CMS & CACHE',
+    role: 'FULL-STACK & BACKEND ARCHITECT',
+    awardEn: 'PRODUCTION EDTECH PORTAL, CACHED ADMIN CMS & SUPABASE BACKEND',
+    awardId: 'LANDING PAGE PRODUKSI, DASHBOARD ADMIN TER-CACHE & BACKEND SUPABASE',
+    summaryEn:
+      'Official production domain for Bimbel Ayu Satwikha (bimbelayusatwikha.id), engineered as a high-converting SEO landing page backed by a Supabase-ready Node API and cached admin CMS. Features canonical OpenGraph/Twitter metadata, Schema.org EducationalOrganization JSON-LD, aggregated /api/bootstrap caching, modular CRUD for batches, modules, pricing, testimonials, roadshow requests, registrations, and an automated Python background-removal media studio.',
+    summaryId:
+      'Portal produksi resmi bimbelayusatwikha.id yang dirancang sebagai landing page konversi tinggi berstandar SEO dengan dashboard admin ter-cache dan backend siap skala berbasis Supabase. Mengusung Schema.org EducationalOrganization JSON-LD, agregasi endpoint /api/bootstrap hemat latensi, manajemen CRUD penuh (batch, modul, biaya, testimoni, roadshow, pendaftar), serta utilitas hapus latar belakang foto otomatis berbasis Python.',
+    impactEn: 'SCHEMA.ORG SEO + JSON-LD · /API/BOOTSTRAP CACHE · SUPABASE + PYTHON STUDIO',
+    impactId: 'SEO JSON-LD PRODUKSI · CACHE /API/BOOTSTRAP · BACKEND SUPABASE + PYTHON',
+    stack: ['React', 'TypeScript', 'Supabase / API', 'Bootstrap Cache', 'Schema.org SEO', 'Python Media API'],
+    engineeringSpec: {
+      backend:
+        'API REST modular (/api/bootstrap, /api/batches, /api/modules, /api/pricing, /api/testimonials, /api/registrations, /api/subscribers, /api/roadshow) dengan dual storage mode (Supabase DB & local-file fallback).',
+      database:
+        'Skema relasional mengelola entitas Batches, Modules, Pricing Packages, Testimonials, Roadshow Leads, Subscribers, Registrations, serta konfigurasi Site Media yang tersinkronisasi langsung dengan admin dashboard.',
+      cache:
+        'Strategi agregasi payload tunggal (/api/bootstrap) memangkas waterfall request awal, dipadukan Promise.all paralel pada panel admin, preconnect Google Fonts, serta aset ber-hash immutable di Edge CDN.',
+      logic:
+        'Deteksi status kesiapan DB real-time (/api/auth/status: configured, claimed, dbReady, storageMode), pipeline hapus background gambar (/api/site-media/remove-bg) dengan toleransi adaptif, dan validasi form pendaftar.',
+      security:
+        'Alur klaim admin pertama kali (/api/auth/setup & /api/auth/login) berbasis Bearer token terisolasi, pengecekan role key server-side, sanitasi tautan eksternal, dan proteksi endpoint mutasi admin.',
+    },
+    asciiDiagram: [
+      '  [ SEO LANDING .ID ] ──▶ [ /API/BOOTSTRAP CACHE ] ──▶ [ SUPABASE / DB ]',
+      '           │                                                   ▲',
+      '           ▼                                                   │',
+      '  [ ADMIN CMS (BEARER) ] ──▶ [ PARALLEL CRUD + PYTHON BG ] ────┘',
+    ],
+    liveUrl: 'https://www.bimbelayusatwikha.id/',
+  },
+  {
+    id: 'bali-event-hub',
+    index: '16',
+    projectType: 'fullstack',
+    title: 'BALI EVENT HUB',
+    year: '2026',
+    category: 'FULL-STACK ECOSYSTEM · MULTI-ROLE',
+    role: 'LEAD PLATFORM ARCHITECT',
+    awardEn: 'ISLAND-WIDE EVENT ECOSYSTEM ACROSS ALL 9 BALI REGENCIES',
+    awardId: 'PUSAT EVENT TERBESAR BALI · INTEGRASI 9 KABUPATEN/KOTA & MULTI-ROLE',
+    summaryEn:
+      'Built to become Bali’s central digital backbone for events—connecting Denpasar, Badung, Gianyar, Tabanan, Klungkung, Bangli, Karangasem, Buleleng, and Jembrana into one unified discovery and management hub. Delivers three scalable role-based dashboards (Public/User, Organizer, and Super Admin) with live registration, favorites, interactive event calendar, CSV analytics exports, content moderation, sponsor/banner CMS, and platform-wide role-targeted broadcast notifications. Optimized for commercial demos and production rollout.',
+    summaryId:
+      'Dirancang sebagai landasan ekosistem event terbesar di Bali yang menyatukan 9 kabupaten/kota (Denpasar, Badung, Gianyar, Tabanan, Klungkung, Bangli, Karangasem, Buleleng, Jembrana) dalam satu platform terintegrasi. Menghadirkan arsitektur scalable tiga peran (User Dashboard, Organizer Dashboard, dan Admin Command Center) dengan kalender interaktif, registrasi/favorit, ekspor laporan CSV, manajemen sponsor/banner, moderasi acara, dan siaran notifikasi bertarget—siap uji coba demo hingga skala produksi.',
+    impactEn: '9 BALI REGENCIES · 3-ROLE SCALABLE DASHBOARDS · CSV & BROADCAST ENGINE',
+    impactId: 'INTEGRASI 9 KABUPATEN BALI · 3 DASHBOARD SCALABLE · LAPORAN CSV & SIARAN',
+    stack: ['React', 'TypeScript', 'Multi-Role REST API', 'RBAC Auth', 'CSV Export Engine', 'Broadcast System'],
+    engineeringSpec: {
+      backend:
+        'Arsitektur API terisolasi per domain (/api/events, /api/calendar, /api/homepage, /api/user/*, /api/admin/*) mendukung manajemen kategori, subkategori, lokasi 9 kabupaten, organizer, artikel, sponsor, dan banner.',
+      database:
+        'Model relasional multi-entitas memetakan Events, Categories/Subcategories, Locations (9 kabupaten/kota), Users, Organizers, Registrations, Favorites, Banners, Articles, Sponsors, Reports, dan Audit Logs.',
+      cache:
+        'Endpoint agregat /api/homepage & paralelisasi fetch Promise.all (12 resource admin) menjaga dashboard tetap responsif saat menampung katalog event masif di seluruh wilayah Bali.',
+      logic:
+        'Pipeline alur publikasi organizer ke kurasi admin, pencarian/filter lintas kabupaten & tanggal kalender, ekspor laporan Blob CSV dinamis (/api/admin/reports/csv), dan siaran notifikasi per target_role.',
+      security:
+        'RBAC ketat memisahkan rute publik, pengguna (/api/auth/login, register), organizer, dan super admin (/api/auth/admin-login, claim-admin), header X-Requested-With, credentials cookie aman, serta audit log penuh.',
+    },
+    asciiDiagram: [
+      '  [ 9-REGENCY PUBLIC ] ─▶ [ /API/HOMEPAGE + CALENDAR ] ─┐',
+      '  [ USER DASHBOARD ] ───▶ [ FAVORITES & REGISTRATIONS ] ─▶ [ RBAC API CORE ]',
+      '  [ ORG & ADMIN HUB ] ──▶ [ MODERATION / CSV / BROADCAST ] ──▶ [ AUDIT DB ]',
+    ],
+    liveUrl: 'https://eventbalihub.vercel.app/',
+  },
+  {
+    id: 'hikers-bali',
+    index: '17',
+    projectType: 'fullstack',
+    title: 'HIKERS · SOCIAL & LIVE TRACKING',
+    year: '2026',
+    category: 'FULL-STACK SOCIAL · REAL-TIME GPS',
+    role: 'REAL-TIME SYSTEMS ARCHITECT',
+    awardEn: 'BALI SOCIAL HIKING, GROUP/DM CHAT & LIVE GPS MAPBOX PLATFORM',
+    awardId: 'KOMUNITAS PENDAKIAN BALI, CHAT GRUP/DM & LIVE GPS TRACKING SCALABLE',
+    summaryEn:
+      'A real-time social hiking platform connecting adventurers across Mount Agung (3,031 m), Mount Batur, Mount Abang, Mount Batukaru, and Mount Lesung. Features partner discovery, trailhead meeting-point logistics (e.g., Rendang, Karangasem), Group Chat & Direct Messaging (DM), live GPS session sharing over Mapbox GL GeoJSON clusters, and a resilient WebSocket room engine with auto-reconnect. Architected for scale with a documented Rust backend migration blueprint built directly into the platform.',
+    summaryId:
+      'Platform sosial pendakian real-time yang mempertemukan pendaki menuju Gunung Agung (3.031 mdpl), Batur, Abang, Batukaru, dan Lesung. Menghadirkan pencarian teman mendaki, koordinasi titik kumpul basecamp (contoh: Rendang, Karangasem), Grup Chat & Personal DM, berbagi lokasi GPS langsung di peta interaktif Mapbox GL, serta engine WebSocket auto-reconnect yang dirancang scalable lengkap dengan cetak biru migrasi backend Rust (/api/architecture/rust-migration).',
+    impactEn: 'GROUP/DM WEBSOCKET CHAT · LIVE MAPBOX GPS · RUST MIGRATION BLUEPRINT',
+    impactId: 'CHAT GRUP & DM REAL-TIME · LIVE GPS MAPBOX · ROADMAP BACKEND RUST',
+    stack: ['React', 'TypeScript', 'WebSocket /ws', 'Mapbox GL', 'Firestore onSnapshot', 'Rust Architecture'],
+    engineeringSpec: {
+      backend:
+        'Arsitektur hybrid memadukan native WebSocket server (/ws) berbasis room (room:join), real-time Firestore listeners (conversations & liveSessions), serta endpoint spesifikasi migrasi Rust untuk skalabilitas konkurensi tinggi.',
+      database:
+        'Struktur subkoleksi conversations/{roomId}/messages (terurut & dibatasi limit 100), keanggotaan members, sesi pelacakan liveSessions, dan metadata rute gunung Bali (elevasi, jarak, titik kumpul, kesulitan).',
+      cache:
+        'Sinkronisasi offline-resilient via IndexedDB, BroadcastChannel, dan GeoJSON clustering Mapbox GL menjaga performa rendering peta dan riwayat percakapan tetap mulus di sinyal pegunungan.',
+      logic:
+        'WebSocket client manager mengelola pendingRooms queue & exponential backoff auto-reconnect (2.5s * 2^n); pembaruan lastMessageAt atomik menjaga urutan daftar grup chat dan DM tetap real-time.',
+      security:
+        'Validasi & pemotongan panjang payload pesan (max 1500 char, displayName max 80 char), otorisasi keanggotaan ruang percakapan, serta penanganan error terstruktur (handleFirestoreError) per operasi CRUD.',
+    },
+    asciiDiagram: [
+      '  [ HIKER MOBILE ] ──▶ [ WS /WS ROOMS + RECONNECT ] ──▶ [ GROUP / DM CHAT ]',
+      '          │                                                    │',
+      '          ▼                                                    ▼',
+      '  [ MAPBOX LIVE GPS ] ◀── [ FIRESTORE SNAPSHOT ] ──▶ [ RUST SCALE TARGET ]',
+    ],
+    liveUrl: 'https://hikers-navy.vercel.app/',
+  },
 ];
 
 export const PRESS_NEWS: PressItem[] = [

@@ -702,7 +702,7 @@ export const ShortcutsOverlay: React.FC<{
             {lang === 'id' ? 'CONTOH PERINTAH DI BARIS "YOU >":' : 'CLI COMMANDS AT "YOU >" PROMPT:'}
           </div>
           <div className="text-[var(--crt-dim)] leading-relaxed break-words">
-            whoami · binary · ascii · split · yic · nasfia · opsi · hemoscan · web · aidiagno · voltara · almos · mk · mlb · pandora · bimbel · dental · galeri · berita · projects · skills · awards · contact · theme amber | green | cyan | mono · lang id | en · clear
+            whoami · binary · ascii · split · yic · nasfia · opsi · hemoscan · web · aidiagno · voltara · almos · mk · mlb · pandora · bimbel · dental · ukomcbt · bimbelid · eventbali · hikers · galeri · berita · projects · skills · awards · contact · theme amber | green | cyan | mono · lang id | en · clear
           </div>
         </div>
       </div>

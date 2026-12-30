@@ -107,7 +107,7 @@ export default function App() {
 
   const [cliInput, setCliInput] = useState('');
   const [cliFeedback, setCliFeedback] = useState<string>(
-    'COBA PERINTAH: "web", "aidiagno", "voltara", "pandora", "bimbel", "dental", "yic", "help".'
+    'COBA PERINTAH: "web", "ukomcbt", "bimbelid", "eventbali", "hikers", "pandora", "yic", "help".'
   );
   const [cliHistory, setCliHistory] = useState<string[]>([]);
   const [historyCursor, setHistoryCursor] = useState<number>(-1);
@@ -303,6 +303,38 @@ export default function App() {
         setProjectTab('fullstack');
         setProjectIndex(idx);
         setCliFeedback('OPENED FULL-STACK ARCHITECTURE: BALI FINE DENTAL.');
+        return;
+      }
+      if (head === 'ukomcbt' || head === 'cbt' || head === 'lynk' || head === 'tryout') {
+        const idx = Math.max(0, fullstackList.findIndex((p) => p.id === 'ukom-cbt-ayu-satwikha'));
+        setSection('projects');
+        setProjectTab('fullstack');
+        setProjectIndex(idx);
+        setCliFeedback('OPENED FULL-STACK ARCHITECTURE: UKOM CBT · REAL-TIME & LYNK.ID.');
+        return;
+      }
+      if (head === 'bimbelid' || head === 'satwikhaid') {
+        const idx = Math.max(0, fullstackList.findIndex((p) => p.id === 'bimbel-ayu-satwikha-id'));
+        setSection('projects');
+        setProjectTab('fullstack');
+        setProjectIndex(idx);
+        setCliFeedback('OPENED FULL-STACK ARCHITECTURE: BIMBEL AYU SATWIKHA .ID.');
+        return;
+      }
+      if (head === 'eventbali' || head === 'event' || head === 'beh' || head === 'balievent') {
+        const idx = Math.max(0, fullstackList.findIndex((p) => p.id === 'bali-event-hub'));
+        setSection('projects');
+        setProjectTab('fullstack');
+        setProjectIndex(idx);
+        setCliFeedback('OPENED FULL-STACK ARCHITECTURE: BALI EVENT HUB.');
+        return;
+      }
+      if (head === 'hikers' || head === 'hike' || head === 'gunung' || head === 'mendaki') {
+        const idx = Math.max(0, fullstackList.findIndex((p) => p.id === 'hikers-bali'));
+        setSection('projects');
+        setProjectTab('fullstack');
+        setProjectIndex(idx);
+        setCliFeedback('OPENED FULL-STACK ARCHITECTURE: HIKERS · SOCIAL & LIVE TRACKING.');
         return;
       }
       if (head === 'gallery' || head === 'galeri' || head === 'foto' || head === 'video' || head === '3') {
