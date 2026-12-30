@@ -568,6 +568,43 @@ export const PROJECTS: ProjectItem[] = [
     ],
     liveUrl: 'https://hikers-navy.vercel.app/',
   },
+  {
+    id: 'parta-medical-robotics',
+    index: '18',
+    projectType: 'fullstack',
+    title: 'PARTA · MEDICAL ROBOTICS & AI',
+    year: '2026',
+    category: 'WEB PLATFORM · MEDTECH SHOWCASE',
+    role: 'LEAD DESIGN & FRONTEND ENGINEER',
+    awardEn: 'PRECISION SURGICAL ROBOTICS, NEURAL DIAGNOSTICS & BIONICS PLATFORM',
+    awardId: 'PLATFORM ROBOTIKA BEDAH, AI DIAGNOSTIK & BIONIK MEDIS MASA DEPAN',
+    summaryEn:
+      'High-craft corporate & product architecture showcase for Parta Medical Robotics (Jakarta & Bandung), presenting four flagship biomedical systems: Parta Bedah (7-DOF manipulator, 12 µm precision, 1.4 ms latency), Parta Diagnosa (AI volumetric MRI/CT/PACS mapping, 98.7% sensitivity, 0.8s reconstruction), Parta Mikro (2.4 mm autonomous endoscopy, 1,200 Hz loop), and Parta Bionik (adaptive cardio-bionic prosthetics) with interactive system switching, scroll-linked motion, and hospital demo scheduling.',
+    summaryId:
+      'Platform showcase korporat & arsitektur produk presisi tinggi untuk Parta Medical Robotics yang menampilkan empat divisi sistem biomedis unggulan: Parta Bedah (7-DOF, presisi 12 µm, latensi 1.4 ms), Parta Diagnosa (pemetaan AI MRI/CT/PACS, sensitivitas 98.7%, rekonstruksi 0.8 dtk), Parta Mikro (endoskopi otonom 2.4 mm, koreksi 1.200 Hz), dan Parta Bionik (organ & prostetik adaptif) lengkap dengan switcher interaktif, animasi berbasis scroll, serta modal penjadwalan demo rumah sakit.',
+    impactEn: '4 MEDTECH DIVISIONS · MOTION + RAF SCROLL ENGINE · ZERO-CLS EDGE DELIVERY',
+    impactId: '4 DIVISI MEDTECH · ANIMASI SCROLL RAF · PERFORMA EDGE ANTI-SHIFT',
+    stack: ['React', 'TypeScript', 'Tailwind CSS', 'Motion', 'IntersectionObserver', 'Vercel Edge CDN'],
+    engineeringSpec: {
+      backend:
+        'Arsitektur SPA statis Edge-delivered di Vercel dengan alur pemrosesan permintaan demo institusi rumah sakit (nama, email institusi, fokus divisi sistem, dan catatan klinis) siap dihubungkan ke webhook CRM.',
+      database:
+        'Skema katalog produk terstruktur (divisions: id, index, category, metrics[], capabilities[], imageAlt) memisahkan spesifikasi teknis Parta Bedah, Diagnosa, Mikro, dan Bionik agar mudah diperluas ke CMS.',
+      cache:
+        'Distribusi aset gambar 3D krom & bundle JS/CSS melalui Vercel Edge CDN ber-hash immutable serta preconnect font (Outfit, Plus Jakarta Sans, IBM Plex Mono) untuk waktu muat cepat dan zero-CLS.',
+      logic:
+        'Navigasi scroll-reactive berbasis requestAnimationFrame & IntersectionObserver, state switcher 4 divisi biomedis dengan metrik dinamis, serta modal demo kontekstual yang mengikat fokus divisi otomatis.',
+      security:
+        'Header SEO/OpenGraph tervalidasi, atribut aksesibilitas aria/htmlFor lengkap pada form demo, validasi input email institusi di sisi klien, dan zero secret exposure pada client bundle.',
+    },
+    asciiDiagram: [
+      '  [ CLINICAL VISITOR ] ─▶ [ VERCEL EDGE CDN ] ─▶ [ 4-DIVISION SWITCHER ]',
+      '           │                                               │',
+      '           ▼                                               ▼',
+      '  [ RAF + MOTION ENGINE ]                       [ HOSPITAL DEMO MODAL ]',
+    ],
+    liveUrl: 'https://partarobot-sigma.vercel.app/',
+  },
 ];
 
 export const PRESS_NEWS: PressItem[] = [

@@ -107,7 +107,7 @@ export default function App() {
 
   const [cliInput, setCliInput] = useState('');
   const [cliFeedback, setCliFeedback] = useState<string>(
-    'COBA PERINTAH: "web", "ukomcbt", "bimbelid", "eventbali", "hikers", "pandora", "yic", "help".'
+    'COBA PERINTAH: "web", "ukomcbt", "bimbelid", "eventbali", "hikers", "partarobot", "help".'
   );
   const [cliHistory, setCliHistory] = useState<string[]>([]);
   const [historyCursor, setHistoryCursor] = useState<number>(-1);
@@ -335,6 +335,14 @@ export default function App() {
         setProjectTab('fullstack');
         setProjectIndex(idx);
         setCliFeedback('OPENED FULL-STACK ARCHITECTURE: HIKERS · SOCIAL & LIVE TRACKING.');
+        return;
+      }
+      if (head === 'partarobot' || head === 'robot' || head === 'bionik' || head === 'bedah') {
+        const idx = Math.max(0, fullstackList.findIndex((p) => p.id === 'parta-medical-robotics'));
+        setSection('projects');
+        setProjectTab('fullstack');
+        setProjectIndex(idx);
+        setCliFeedback('OPENED PLATFORM ARCHITECTURE: PARTA · MEDICAL ROBOTICS & AI.');
         return;
       }
       if (head === 'gallery' || head === 'galeri' || head === 'foto' || head === 'video' || head === '3') {
